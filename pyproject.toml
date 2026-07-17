@@ -1,0 +1,58 @@
+[project]
+name = "agentic-ai-python"
+version = "0.1.0"
+description = "Experimental Python companion code for the Wiley book Agentic AI Architectures: Multi-Agent System Patterns with TypeScript (Besleaga, 2026)."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Andrei Nicolae Besleaga" }]
+
+dependencies = [
+    "anthropic",
+    "openai",
+    "google-genai",
+    "mcp",
+    "langgraph",
+    "langchain-core",
+    "fastapi",
+    "uvicorn",
+    "pydantic>=2",
+    "httpx",
+    "pyjwt",
+    "pyyaml",
+    "pillow",
+    "python-dotenv",
+]
+
+[project.optional-dependencies]
+telegram = ["python-telegram-bot"]
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "pytest-asyncio",
+    "ruff",
+    "mypy",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["examples"]
+markers = [
+    "live: requires real API keys; excluded by default",
+]
+addopts = '-m "not live"'
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+src = ["examples"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]
+
+[tool.mypy]
+python_version = "3.11"
+ignore_missing_imports = true
