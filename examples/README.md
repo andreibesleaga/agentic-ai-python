@@ -10,8 +10,7 @@ README, own `.env.example`, own `src/` + `tests/`). Pick the chapter you care ab
 
 > **Status:** this is the scaffold. No implementation code exists yet — every example directory
 > currently holds only a `README.md`, a `.env.example`, and empty `src/` / `tests/` placeholders.
-> See `PYTHON-PHP-REPLICATION-PLAN.md` in the parent `BOOK/` directory for the phased
-> implementation plan.
+> Ported chapter by chapter from the TypeScript companion repo.
 
 ## Chapter index
 

@@ -11,14 +11,13 @@ A simplified supervisor-pattern CLI: a `Supervisor` triages a customer message a
 
 ## Simplifications vs the TypeScript version
 
-- Monorepo, Next.js, CopilotKit, and MCP wiring dropped in favor of a single supervisor CLI (~300-400 LOC), matching the plan's "customer-support-cli" redesign.
+- Monorepo, Next.js, CopilotKit, and MCP wiring dropped in favor of a single supervisor CLI (~300-400 LOC), redesigned as a "customer-support-cli".
 - Deliberately no LangGraph here — Chapter 17's `AgenticMedicalImagingHelper` is where this replica showcases LangGraph's Python port instead.
 
 ## Status
 
 Scaffold only — no implementation yet. `src/` and `tests/` are placeholders (each holds a `.gitkeep`).
-Implementation lands per `PYTHON-PHP-REPLICATION-PLAN.md`'s execution phases (see the plan's §8 table for
-this chapter's phase and gating dependencies).
+Implementation lands chapter by chapter as this repo's port of the TypeScript companion progresses.
 
 ## Run offline
 

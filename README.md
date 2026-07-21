@@ -32,14 +32,14 @@ Chapter 17 ships both a theory pointer and the runnable `AgenticMedicalImagingHe
 | -- | ------ | -------- | ------------- |
 | 1  | [`ch01-landscape`](examples/ch01-landscape/) | 3 sub-projects: `eco-pharma-redesigner`, `enterprise-risk-auditor`, `customer-support` | `google-genai` (eco-pharma) · `openai`+`httpx` (risk-auditor) · `anthropic` (customer-support) |
 | 2  | [`ch02-environment`](examples/ch02-environment/) | `agent-console` | Python stdlib only |
-| 3  | [`ch03-agentic-patterns`](examples/ch03-agentic-patterns/) | Theory | Theory — README |
+| 3  | [`ch03-agentic-patterns`](examples/ch03-agentic-patterns/) | `patterns-sampler` — 8 minimal pattern demos (Five-Step Loop, Reflection, Tool Use, Planning-DAG, Supervisor, Evaluator-Optimizer, Routing, Handoff) | `openai` via OpenRouter + `pydantic` (zero framework, offline-deterministic mock) |
 | 4  | [`ch04-agentic-shift`](examples/ch04-agentic-shift/) | `research-loop` | `anthropic` SDK |
 | 5  | [`ch05-agentic-data`](examples/ch05-agentic-data/) | `memory-data` | `openai` + `pydantic` |
 | 6  | [`ch06-memory-patterns`](examples/ch06-memory-patterns/) | `experience-buffer` | stdlib only (SumTree + JSON persistence) |
 | 7  | [`ch07-reasoning-decision-patterns`](examples/ch07-reasoning-decision-patterns/) | `validation-reasoning-loop` | stdlib + optional OpenRouter (vendors ch06 buffer) |
 | 8  | [`ch08-kanban-pattern`](examples/ch08-kanban-pattern/) | `multi-agent-etl` | `openai` (from-scratch kanban framework — no KaibanJS equivalent) |
 | 9  | [`ch09-distributed-actor-model`](examples/ch09-distributed-actor-model/) | Excluded (`kaiban-distributed` not ported — see README) | Excluded — see README |
-| 10  | [`ch10-team-archetypes`](examples/ch10-team-archetypes/) | Theory | Theory — README |
+| 10  | [`ch10-team-archetypes`](examples/ch10-team-archetypes/) | `archetype-arena` — hierarchical vs consensus vs round-robin vs blackboard on one ticket batch, with metrics | `openai` via OpenRouter + `pydantic` (zero framework, offline-deterministic mock) |
 | 11  | [`ch11-a2a-protocol`](examples/ch11-a2a-protocol/) | `concierge-vendor` | Python stdlib only (+ optional OpenRouter) |
 | 12  | [`ch12-mcp-protocol`](examples/ch12-mcp-protocol/) | `enterprise-telemetry` | official `mcp` SDK (FastMCP, stdio) |
 | 13  | [`ch13-advanced-agentic`](examples/ch13-advanced-agentic/) | `personal-agent` | `anthropic` + `mcp` (+ optional `python-telegram-bot`) |
@@ -52,8 +52,7 @@ Chapter 17 ships both a theory pointer and the runnable `AgenticMedicalImagingHe
 
 **This is the scaffold.** Every chapter directory, README, `.env.example`, and empty `src/` /
 `tests/` placeholder exists; no implementation code has been written yet. Implementations land
-per the phased plan in [`../PYTHON-PHP-REPLICATION-PLAN.md`](../PYTHON-PHP-REPLICATION-PLAN.md)
-(§8 Execution Phases): pure-logic ports first (ch02, ch06, ch07), then single-LLM examples
+in phases: pure-logic ports first (ch02, ch06, ch07), then single-LLM examples
 (ch04, ch01 eco-pharma, ch01 risk-auditor, ch05, ch14), then protocol examples (ch11, ch12), then
 the larger composites (ch01 customer-support, ch08, ch13, ch15, ch16, ch17).
 
@@ -70,6 +69,11 @@ the larger composites (ch01 customer-support, ch08, ch13, ch15, ch16, ch17).
 - **Determinism rules.** Anything time-based takes an injectable clock (no wall-clock dependence in
   default suites); server tests bind ephemeral ports and poll for readiness instead of sleeping; no
   live-network dependence in the default suite.
+- **One pytest process per example.** Examples are import-isolated: each ships a self-contained
+  `src/` whose top-level module names (`llm.py`, `trace.py`, …) may repeat across examples, with a
+  per-example `tests/conftest.py` putting its own `src/` on `sys.path`. Run each example's suite as
+  its own process (`uv run pytest examples/<ch>/<example>/tests`) — a single repo-wide `uv run
+  pytest` would collide those module names across examples. CI does exactly this loop.
 - **Vendoring over workspace deps.** Cross-chapter composition is shown by vendoring (copying) code
   between examples — e.g. Chapter 7 vendors a byte-identical copy of Chapter 6's
   `experience-buffer` into its own `src/buffer.py` — so every example stays independently runnable

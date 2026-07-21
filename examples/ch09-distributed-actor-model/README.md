@@ -14,7 +14,7 @@ depth).
 
 ## Why it is not ported
 
-Per the replication plan (`PYTHON-PHP-REPLICATION-PLAN.md`, §6): `kaiban-distributed` is
+By design, `kaiban-distributed` is not ported: it is
 **~299 files / ~28,800 LOC** — a full distributed actor *platform* (Redis, BullMQ, Kafka,
 socket.io, Express, OpenTelemetry, a React Kanban board, Docker Compose, and Kubernetes manifests),
 not a single teachable example. Porting it would mean re-implementing a production-grade

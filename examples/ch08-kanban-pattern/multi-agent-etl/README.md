@@ -18,8 +18,7 @@ A minimal from-scratch kanban framework (KaibanJS has no Python equivalent): `Ta
 ## Status
 
 Scaffold only — no implementation yet. `src/` and `tests/` are placeholders (each holds a `.gitkeep`).
-Implementation lands per `PYTHON-PHP-REPLICATION-PLAN.md`'s execution phases (see the plan's §8 table for
-this chapter's phase and gating dependencies).
+Implementation lands chapter by chapter as this repo's port of the TypeScript companion progresses.
 
 ## Run offline
 
