@@ -1,0 +1,42 @@
+# Compliance Proxy (Python)
+
+> A reverse proxy sitting between AI agents and LLM providers, enforcing governance at the network layer through six guard stages — JWT auth, per-agent rate limit, sliding-window circuit breaker, semantic firewall (prompt injection), YAML policy engine (models/tokens/tools/PII), upstream forwarding with EU AI Act transparency headers — with a hash-chained JSONL audit log. Hexagonal architecture: `domain/` imports nothing outward; `infrastructure/` and `adapters/` are swappable at the edges.
+
+Chapter 15 companion example for *Agentic AI Architectures: Multi-Agent System Patterns with TypeScript* (Besleaga, Wiley) — Python replica. Stack: `fastapi` + `uvicorn` + `pyjwt` + `pyyaml` + `httpx` — all already repo-root dependencies, no new dependency. Run with `uv run python examples/ch15-governance/compliance-proxy/src/main.py`.
+
+## Docs
+- [README.md](README.md): the six-stage guard chain, layer diagram, environment table, Chapter-15 concept map, full simplifications-vs-TypeScript rationale
+- [docs/PRODUCT.md](docs/PRODUCT.md): product view, with context/components diagrams in `docs/`
+- [.env.example](.env.example): `UPSTREAM_API_KEY`, `JWT_SECRET`, `PORT`, `UPSTREAM_URL`, `POLICY_FILE`, `AUDIT_LOG_FILE`, TLS/breaker/rate-limit tuning vars (all optional except for `--serve`)
+
+## Source
+- [src/main.py](src/main.py): composition root — the only module that reads env; also the offline demo entry point
+- [src/config.py](src/config.py): pydantic-validated env config
+- [src/domain/](src/domain/): types + four `Protocol` ports (`policy_engine`, `circuit_breaker`, `audit_logger`, `semantic_firewall`) — no I/O, no clock, no environment
+- [src/application/request_pipeline.py](src/application/request_pipeline.py): the guard chain orchestrator
+- [src/infrastructure/](src/infrastructure/): `pii_detector`, `sliding_window_breaker`, `yaml_policy_engine`, `heuristic_firewall`, `file_audit_logger`, `encryption_policy_validator`
+- [src/adapters/](src/adapters/): `server.py` (FastAPI app), `proxy_handler.py`, `rate_limiter.py`
+- [policies.yml](policies.yml): the governance rules — byte-identical to the TypeScript file
+- [scripts/generate_token.py](scripts/generate_token.py): mints a test agent JWT
+
+## Tests
+- [tests/](tests/): 121 offline deterministic tests — nine unit suites ported case-for-case + one FastAPI `TestClient` integration suite against a stub upstream (`httpx.MockTransport`)
+- [tests/live/](tests/live/): `@pytest.mark.live` — two real requests through the proxy (one forwarded, one blocked)
+
+Run offline (default, no keys): `uv run python examples/ch15-governance/compliance-proxy/src/main.py`
+Run tests: `uv run pytest examples/ch15-governance/compliance-proxy/tests -q`
+Run live tests: `UPSTREAM_API_KEY=... uv run pytest -m live examples/ch15-governance/compliance-proxy/tests/live -q`
+
+## Environment
+- `UPSTREAM_API_KEY` / `JWT_SECRET` — required only for `--serve` (real listener); the offline demo needs neither
+- `PORT` (default `8080`), `UPSTREAM_URL` (default `https://api.openai.com`), `POLICY_FILE`, `AUDIT_LOG_FILE`
+- `AGENT_TLS_TERMINATED`, `AUDIT_LOG_ENCRYPTED_AT_REST` — encryption-posture attestations
+- `CIRCUIT_BREAKER_THRESHOLD` / `CIRCUIT_BREAKER_WINDOW_MS`, `RATE_LIMIT_MAX` / `RATE_LIMIT_WINDOW_MS`
+
+Every example in this repo runs keyless: `src/main.py` with no credentials builds the whole stack and runs the guard chain over three sample requests, exiting 0. `--serve` refuses to start without `UPSTREAM_API_KEY` and `JWT_SECRET`.
+
+## Original
+TypeScript original: `agentic-ai-architectures/examples/ch15-governance/compliance-proxy/llms.txt` (Node + Fastify + JWT + YAML policy engine; the Python port is an adapter swap — FastAPI/uvicorn for Fastify, `pyjwt`, `httpx.AsyncClient`, `pyyaml`, pydantic for zod — with the domain/application/infrastructure layers ported ~1:1).
+
+## Note
+Examples in this repo are import-isolated: each example's `src/` is put on `sys.path` by its own `tests/conftest.py`, and top-level module names (`config.py`, `main.py`, …) repeat across examples — always run pytest one example directory at a time, never the whole repo at once.

@@ -1,0 +1,44 @@
+# AgenticMedicalImagingHelper (Python)
+
+> A local CLI medical-imaging analysis tool powered by Gemini vision, using a LangGraph `StateGraph` with a real `Send` fan-out / append-reducer fan-in to analyse image series in parallel and track findings across imaging sessions. Educational use only — not a medical device; every output file carries the disclaimer, and the allocative-harm fairness probe (§17.2.2) is inspectable in code.
+
+Chapter 17 companion example for *Agentic AI Architectures: Multi-Agent System Patterns with TypeScript* (Besleaga, Wiley) — Python replica, and this repo's showcase of the `langgraph` Python port (deliberately kept out of ch01's `customer-support`, where a graph library would obscure the lesson). Stack: `langgraph` + `langchain-core` (the fan-out/fan-in `StateGraph`) + `google-genai` (vision, with Google Search grounding) + `Pillow` (resize/encode) — all already repo-root dependencies. Hexagonal architecture: dependencies point inward only (`domain` -> nothing, `application` -> `domain` only, `infrastructure` implements the `GeminiClient` port, `adapters` is the only package that knows LangGraph exists). Run with `uv run python examples/ch17-ethics-alignment-sustainability/AgenticMedicalImagingHelper/src/main.py`.
+
+## Docs
+- [README.md](README.md): graph diagram, ethics-control table, module layout, input/output structure, exit codes, full simplifications-vs-TypeScript rationale
+- [docs/PRODUCT.md](docs/PRODUCT.md): PRD/SPEC/user stories/architecture (the TypeScript original's COMPLIANCE.md / threat model / ADRs are not duplicated here — this port reproduces the code they describe)
+- [.env.example](.env.example): `GOOGLE_API_KEY` / `GEMINI_API_KEY`, `GEMINI_MODEL` (offline default noted)
+
+## Source
+- [src/domain/types.py](src/domain/types.py): entities, `DISCLAIMER` (a dataclass default — an output without it cannot be constructed), `MAX_CONTEXT_LENGTH`
+- [src/domain/ports.py](src/domain/ports.py): the `GeminiClient` `Protocol` the outer rings implement
+- [src/domain/errors.py](src/domain/errors.py): `MissingApiKeyError` / `FileScanError` / `ImageAnalysisError`
+- [src/domain/fairness.py](src/domain/fairness.py): the §17.2.2 allocative-harm probe
+- [src/application/analyze_image.py](src/application/analyze_image.py), [aggregate_series.py](src/application/aggregate_series.py), [analyze_evolution.py](src/application/analyze_evolution.py): use cases over the injected port
+- [src/infrastructure/file_scanner.py](src/infrastructure/file_scanner.py): input directory scan + path-traversal protection
+- [src/infrastructure/gemini_client.py](src/infrastructure/gemini_client.py): `VisionModel` seam + `GeminiAnalysisClient` + prompts + parsers
+- [src/infrastructure/report_writer.py](src/infrastructure/report_writer.py): JSON + Markdown, snake_case -> camelCase at the boundary
+- [src/adapters/langgraph_agent.py](src/adapters/langgraph_agent.py): the `StateGraph`, `Send` fan-out, `operator.add` reducer fan-in
+- [src/run_analyze.py](src/run_analyze.py): the `analyze` command — exit codes, stdout/stderr, wiring
+- [src/main.py](src/main.py): composition root — argparse, env read once, model built once
+
+## Tests
+- [tests/](tests/): 167 offline deterministic tests — domain errors, file scanner, report writer, gemini client, aggregate series, evolution analysis, langgraph agent, end-to-end full analysis + fairness + CLI errors, offline-fallback invariant, inward-only import rule (asserted with `ast`), disclaimer text pinning
+- [tests/live/test_smoke.py](tests/live/test_smoke.py): `@pytest.mark.live` — real Gemini calls including the fairness probe, excluded by default
+
+Run offline (default, no key — always offline, even with a key present): `uv run python examples/ch17-ethics-alignment-sustainability/AgenticMedicalImagingHelper/src/main.py`
+Run the real command: `uv run python examples/ch17-ethics-alignment-sustainability/AgenticMedicalImagingHelper/src/main.py analyze ./input ./output --concurrency 3 --verbose`
+Run tests: `uv run pytest examples/ch17-ethics-alignment-sustainability/AgenticMedicalImagingHelper/tests -q`
+Run live tests: `GOOGLE_API_KEY=... uv run pytest examples/ch17-ethics-alignment-sustainability/AgenticMedicalImagingHelper/tests/live -m live`
+
+## Environment
+- `GOOGLE_API_KEY` / `GEMINI_API_KEY` — unset means the deterministic `OfflineVisionModel` runs (default, fixed placeholder text, clearly marked as such); a live call that fails degrades to the same canned text via `FallbackVisionModel`
+- `GEMINI_MODEL` — default `gemini-2.5-pro` (the live test suite defaults to `gemini-2.5-flash` for free-tier quota)
+
+Every example in this repo runs keyless with a deterministic offline fallback; the zero-argument demo mode is always offline regardless of whether a key is set, so a bare `main.py` can never spend money or emit medical-looking text from a real model.
+
+## Original
+TypeScript original: `agentic-ai-architectures/examples/ch17-ethics-alignment-sustainability/AgenticMedicalImagingHelper/llms.txt` (Node + LangGraph.js + `@google/generative-ai`; the TypeScript original is GPL v3, this Python replica follows the Python repo's MIT licence). The fan-out here uses LangGraph's first-class `Send` map-reduce primitive rather than a `Promise.all` inside one node.
+
+## Note
+Examples in this repo are import-isolated: each example's `src/` is put on `sys.path` by its own `tests/conftest.py`, and top-level module names (`main.py`, …) repeat across examples — always run pytest one example directory at a time, never the whole repo at once.

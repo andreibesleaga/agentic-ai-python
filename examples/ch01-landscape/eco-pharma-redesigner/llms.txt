@@ -1,0 +1,40 @@
+# Eco-Pharma Redesigner (Python)
+
+> A three-agent, synchronous packaging-redesign pipeline (Vision -> ESG -> Auditor/Synthesizer) that analyses pharmaceutical packaging, proposes sustainable alternatives, and runs FDA-style compliance checks. Illustrates the "PoC Trap": the easiest multi-agent shape to write and the hardest to operate — one chain, no state, no retries, one failed hop loses the run.
+
+Chapter 1 companion example for *Agentic AI Architectures: Multi-Agent System Patterns with TypeScript* (Besleaga, Wiley) — Python replica. Stack: `google-genai` (Gemini vision + structured output) + `pydantic` (no new dependencies beyond the repo root). Run with `uv run python examples/ch01-landscape/eco-pharma-redesigner/src/main.py`.
+
+## Docs
+- [README.md](README.md): what it demonstrates, module layout, run/test instructions, simplifications vs the TypeScript version
+- [docs/PRODUCT.md](docs/PRODUCT.md): product & design summary
+- [.env.example](.env.example): `GOOGLE_API_KEY` / `GEMINI_API_KEY` + `GEMINI_MODEL` (offline default noted)
+
+## Source
+- [src/schemas.py](src/schemas.py): pydantic contracts — `VisionOutput`, `EsgOutput`, `FinalReport` (camelCase on the wire via `to_camel`)
+- [src/llm.py](src/llm.py): the Gemini seam — `GeminiLlm` (live) | `CannedLlm` (offline), `make_llm()`
+- [src/pipeline.py](src/pipeline.py): the three chained agent stages
+- [src/main.py](src/main.py): CLI entry point
+
+## Fixtures
+- [fixtures/blister_pack.png](fixtures/blister_pack.png): 1.2 kB packaging photo sent as the inline base64 image part
+- [fixtures/analysis.json](fixtures/analysis.json): the canned three-stage analysis replayed offline
+
+## Tests
+- [tests/](tests/): 18 offline deterministic tests — llm seam, pipeline (ported TS cases + prompt fidelity + end-to-end)
+- [tests/live/test_smoke.py](tests/live/test_smoke.py): `@pytest.mark.live` — one real Gemini run, excluded by default
+
+Run offline (default, no key): `uv run python examples/ch01-landscape/eco-pharma-redesigner/src/main.py`
+Run tests: `uv run pytest examples/ch01-landscape/eco-pharma-redesigner/tests -q`
+Run live tests: `GOOGLE_API_KEY=... uv run pytest -m live examples/ch01-landscape/eco-pharma-redesigner/tests/live -q`
+
+## Environment
+- `GOOGLE_API_KEY` / `GEMINI_API_KEY` — either flips the pipeline live (offline default: replays `fixtures/analysis.json`)
+- `GEMINI_MODEL` — overrides the model id (default `gemini-2.5-flash-lite`)
+
+Every example in this repo runs keyless with a deterministic offline fallback; a live call that fails degrades to the same canned fixture rather than crashing.
+
+## Original
+TypeScript original: `agentic-ai-architectures/examples/ch01-landscape/eco-pharma-redesigner/llms.txt` (Bun + Vercel AI SDK + Zod; same prompts, same model, same three-stage shape — the Python port swaps the Vercel AI SDK for the official `google-genai` client and adds the offline fallback the TS version lacks).
+
+## Note
+Examples in this repo are import-isolated: each example's `src/` is put on `sys.path` by its own `tests/conftest.py`, and top-level module names (`llm.py`, `main.py`, …) repeat across examples — always run pytest one example directory at a time, never the whole repo at once.

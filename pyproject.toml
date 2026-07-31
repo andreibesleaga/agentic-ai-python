@@ -7,32 +7,45 @@ requires-python = ">=3.11"
 license = { text = "MIT" }
 authors = [{ name = "Andrei Nicolae Besleaga" }]
 
+# Dependencies are declared as lower bounds, not exact pins. This repo is the
+# experimental replica, NOT the print-locked TypeScript companion: readers should
+# get current, maintained versions of every SDK. `uv.lock` pins the exact set that
+# this tree was verified against, so a clone is still reproducible today, while
+# `uv lock --upgrade` moves the whole repo forward and CI proves it still passes.
 dependencies = [
-    "anthropic",
-    "openai",
-    "google-genai",
-    "mcp",
-    "langgraph",
-    "langchain-core",
-    "fastapi",
-    "uvicorn",
-    "pydantic>=2",
-    "httpx",
-    "pyjwt",
-    "pyyaml",
-    "pillow",
-    "python-dotenv",
+    "anthropic>=0.117",
+    "openai>=2.46",
+    "google-genai>=2.13",
+    "mcp>=1.28",
+    "langgraph>=1.2",
+    "langchain-core>=1.5",
+    "fastapi>=0.139",
+    "uvicorn>=0.51",
+    "pydantic>=2.13",
+    "httpx>=0.28",
+    "pyjwt>=2.13",
+    "pyyaml>=6.0",
+    "pillow>=12.3",
+    "python-dotenv>=1.2",
+    # ch14 observable-agent: real OpenTelemetry spans (ConsoleSpanExporter by
+    # default). The example guards the import and degrades to a no-op tracer, so
+    # it stays green even if this is ever absent.
+    "opentelemetry-sdk>=1.40",
 ]
 
 [project.optional-dependencies]
-telegram = ["python-telegram-bot"]
+# ch13 personal-agent: the Telegram channel. Unset TELEGRAM_BOT_TOKEN (or simply
+# don't install this extra) and the example runs CLI-only.
+telegram = ["python-telegram-bot>=22.6"]
+# ch14 observable-agent: optional OTLP export when OTEL_EXPORTER_OTLP_ENDPOINT is set.
+otlp = ["opentelemetry-exporter-otlp-proto-http>=1.40"]
 
 [dependency-groups]
 dev = [
-    "pytest",
-    "pytest-asyncio",
-    "ruff",
-    "mypy",
+    "pytest>=9.1",
+    "pytest-asyncio>=1.4",
+    "ruff>=0.15",
+    "mypy>=2.3",
 ]
 
 [tool.uv]
@@ -51,7 +64,15 @@ line-length = 100
 src = ["examples"]
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "UP"]
+# E/F/I/UP: errors, pyflakes, import order, modern-Python idioms.
+# B/SIM/RET: bugbears, needless complexity, tangled return flow.
+# C901: cyclomatic complexity — this is book companion code, so every function
+# must stay readable in one pass. Prefer early returns, lookup tables and small
+# named helpers over nesting.
+select = ["E", "F", "I", "UP", "B", "SIM", "RET", "C901"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
 
 [tool.mypy]
 python_version = "3.11"

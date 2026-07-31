@@ -1,0 +1,38 @@
+# Validation Reasoning Loop (Python)
+
+> A reasoning loop running the propose -> validate -> score -> execute -> reflect flow (§7.8): a validator gates every plan before any tool fires, rejections force a retry up to a cap, and failures land in the vendored Chapter 6 Experience Buffer with a verbalised reflection.
+
+Chapter 7 (§7.11) companion example for *Agentic AI Architectures: Multi-Agent System Patterns with TypeScript* (Besleaga, Wiley) — Python replica. Stack: `pydantic` + `httpx` (both already repo-root dependencies; no new dependency), with a workspace-free vendored copy of the Chapter 6 buffer. Run with `uv run python examples/ch07-reasoning-decision-patterns/validation-reasoning-loop/src/main.py`.
+
+## Docs
+- [README.md](README.md): primitive table, module layout, run/test instructions, acceptance criteria (Table 7-4), simplifications vs the TypeScript version
+- [docs/PRODUCT.md](docs/PRODUCT.md): PRD/SPEC/user stories/architecture
+- [.env.example](.env.example): `OPENROUTER_API_KEY` + `OPENROUTER_MODEL` (offline default noted)
+
+## Source
+- [src/buffer.py](src/buffer.py): vendored, byte-identical copy of `ch06-memory-patterns/experience-buffer/src/buffer.py`
+- [src/loop.py](src/loop.py): `Step`/`Plan` schemas, `validate()`, `score()`, `run_reasoning_loop()`
+- [src/propose.py](src/propose.py): 3 scripted plans + `make_scripted_proposer()` + `llm_propose()`
+- [src/llm.py](src/llm.py): the OpenRouter seam (via `httpx`) and its offline-fallback invariant
+- [src/tools.py](src/tools.py): mock toolset — search / validate-evidence / draft / execute / boom
+- [src/main.py](src/main.py): CLI demo
+
+## Tests
+- [tests/](tests/): 10 offline deterministic tests — loop (ported case-for-case from `loop.test.ts`), llm seam
+- [tests/live/test_smoke.py](tests/live/test_smoke.py): `@pytest.mark.live` — one real OpenRouter call, excluded by default
+
+Run offline (default, no key): `uv run python examples/ch07-reasoning-decision-patterns/validation-reasoning-loop/src/main.py`
+Run tests: `uv run pytest examples/ch07-reasoning-decision-patterns/validation-reasoning-loop/tests -q`
+Run live tests: `OPENROUTER_API_KEY=... uv run pytest -m live examples/ch07-reasoning-decision-patterns/validation-reasoning-loop/tests/live -q`
+
+## Environment
+- `OPENROUTER_API_KEY` — unset means the deterministic scripted proposer runs (converges in exactly 3 iterations); set switches the proposer to a real OpenRouter call
+- `OPENROUTER_MODEL` — overrides the model (default `anthropic/claude-haiku-4.5`)
+
+Every example in this repo runs keyless with a deterministic offline fallback; any failure of the live call (missing key, non-2xx, timeout, unparseable JSON) falls back to the identical scripted proposer.
+
+## Original
+TypeScript original: `agentic-ai-architectures/examples/ch07-reasoning-decision-patterns/validation-reasoning-loop/llms.txt` (Bun + Zod, workspace dependency on the Chapter 6 buffer; the Python port vendors a byte-identical copy instead of a workspace link).
+
+## Note
+Examples in this repo are import-isolated: each example's `src/` is put on `sys.path` by its own `tests/conftest.py`, and top-level module names (`llm.py`, `buffer.py`, …) repeat across examples — always run pytest one example directory at a time, never the whole repo at once. If you edit `src/buffer.py` here, re-copy it to (or from) the ch06 `experience-buffer` example to keep the two vendored copies byte-identical.

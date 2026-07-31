@@ -1,0 +1,12 @@
+INVOICE
+
+Vendor Name: Acme Corp
+Address: 123 Industrial Way, Factoria, CA 90210
+Invoice Date: 2026-03-30
+
+Line Items:
+- Super Widget (Qty: 10, Unit Price: $50.00, Total: $500.00)
+- Ultra Sprocket (Qty: 5, Unit Price: $100.00, Total: $500.00)
+- Mega Cog (Qty: 2, Unit Price: $250.00, Total: $500.00)
+
+Grand Total: $1500.00

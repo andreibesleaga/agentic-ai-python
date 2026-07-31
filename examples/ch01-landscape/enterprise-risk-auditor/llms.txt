@@ -1,0 +1,45 @@
+# Enterprise Vendor Risk Auditor (EVRA) (Python)
+
+> An autonomous agent that investigates a vendor's security posture (scrape + search), checks it against a four-policy internal baseline, scores the risk, and halts at a Human-in-the-Loop approval gate before finalising — a hand-rolled state-machine pipeline with typed shared state and delta-only stage returns.
+
+Chapter 1 companion example for *Agentic AI Architectures: Multi-Agent System Patterns with TypeScript* (Besleaga, Wiley) — Python replica. Stack: `httpx` (Tavily search + Firecrawl scrape called directly, no vendor SDKs) + `openai` (risk-summary call). No LangGraph here by design — `src/agent/graph.py` reimplements the TypeScript `StateGraph`'s observable properties (ordered stages, one reducer, an interrupt list, checkpoint/resume) in ~60 lines; Chapter 17's `AgenticMedicalImagingHelper` is where this repo's LangGraph port earns its keep. Run with `uv run python examples/ch01-landscape/enterprise-risk-auditor/src/main.py`.
+
+## Docs
+- [README.md](README.md): what it demonstrates, module layout, run/test instructions, full simplifications-vs-TypeScript rationale
+- [docs/PRODUCT.md](docs/PRODUCT.md): product & design summary
+- [.env.example](.env.example): `OPENAI_API_KEY`, `TAVILY_API_KEY`, `FIRECRAWL_API_KEY`, `OPENAI_MODEL` (independent offline defaults noted)
+
+## Source
+- [src/state.py](src/state.py): `VendorRiskState`, `Message`, `Status` (renamed from `types.ts` to avoid shadowing stdlib `types`)
+- [src/llm.py](src/llm.py): the LLM seam — `OpenAiLlm` | `TemplateLlm`
+- [src/agent/nodes.py](src/agent/nodes.py): one function per pipeline stage, delta-only returns
+- [src/agent/graph.py](src/agent/graph.py): stage order, reducer, halt-at-approval-gate, checkpoint, resume
+- [src/services/auditor.py](src/services/auditor.py): Firecrawl + Tavily over `httpx`, each with an offline fixture twin
+- [src/services/compliance.py](src/services/compliance.py): the four-policy baseline check
+- [src/main.py](src/main.py): CLI collapsing the two TS API routes (`/api/agent`, `/api/approve`) into one flow
+
+## Fixtures
+- [fixtures/search_results.json](fixtures/search_results.json): canned Tavily snippets, keyed by host
+- [fixtures/security_pages/](fixtures/security_pages/): checked-in `/security` HTML pages (`acme.com`, `northwind-secure.example`)
+
+## Tests
+- [tests/](tests/): 87 offline deterministic tests — compliance, auditor, nodes, graph, llm seam, end-to-end pipeline + CLI
+- [tests/live/test_smoke.py](tests/live/test_smoke.py): `@pytest.mark.live` — one real call per stage, each independently gated by its own key
+
+Run offline (default, no keys): `uv run python examples/ch01-landscape/enterprise-risk-auditor/src/main.py`
+Run tests: `uv run pytest examples/ch01-landscape/enterprise-risk-auditor/tests -q`
+Run live tests: `OPENAI_API_KEY=... TAVILY_API_KEY=... FIRECRAWL_API_KEY=... uv run pytest -m live examples/ch01-landscape/enterprise-risk-auditor/tests/live -q`
+
+## Environment
+- `OPENAI_API_KEY` — analysis stage (offline default: template summary, base 20 + 12/gap + 25 if breach coverage)
+- `TAVILY_API_KEY` — breach-news search (offline default: `fixtures/search_results.json`)
+- `FIRECRAWL_API_KEY` — vendor `/security` page fetch (offline default: local HTML fixtures rendered to markdown)
+- `OPENAI_MODEL` — optional model override (default `gpt-4o`)
+
+The three keys are independent — set only one and only that stage goes live; every example in this repo runs keyless by default, and a failing live call falls back to the same fixture rather than crashing.
+
+## Original
+TypeScript original: `agentic-ai-architectures/examples/ch01-landscape/enterprise-risk-auditor/llms.txt` (Next.js 15 + LangGraph.js; the Python port drops the front-end and LangGraph, keeping the same halt-and-resume state machine and fixture vendors).
+
+## Note
+Examples in this repo are import-isolated: each example's `src/` is put on `sys.path` by its own `tests/conftest.py`, and top-level module names (`llm.py`, `main.py`, …) repeat across examples — always run pytest one example directory at a time, never the whole repo at once.

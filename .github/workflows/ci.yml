@@ -12,7 +12,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.11", "3.12"]
+        # 3.11 is the declared floor; 3.14 is the newest stable release. The
+        # replica is meant to stay current, so every interpreter in between is
+        # exercised rather than assumed.
+        python-version: ["3.11", "3.12", "3.13", "3.14"]
     steps:
       - uses: actions/checkout@v4
 
@@ -30,15 +33,23 @@ jobs:
       - name: Run tests (offline, keyless, one process per example)
         # Examples are import-isolated: top-level module names (llm.py, trace.py,
         # ...) repeat across examples, so each example's suite runs in its own
-        # pytest process. Exit code 5 = "no tests collected" (e.g. an example
-        # with only live-marked tests, or a scaffold stub) is tolerated; any
-        # other non-zero code fails the build.
+        # pytest process. Every example ships a suite, so "no tests collected"
+        # (exit 5) is now a failure rather than a tolerated scaffold state — it
+        # would otherwise silently mask a broken conftest or a renamed test file.
+        # Live-marked tests are deselected by the root addopts, not skipped here.
         run: |
-          found=0
+          failed=""
           for d in examples/*/*/tests; do
             [ -d "$d" ] || continue
-            found=1
             echo "== pytest $d"
-            uv run pytest "$d" -q || [ $? -eq 5 ]
+            uv run pytest "$d" -q || failed="$failed $d"
           done
-          [ "$found" = "1" ] || echo "no example test dirs yet (scaffold phase)"
+          if [ -n "$failed" ]; then
+            echo "FAILED:$failed"
+            exit 1
+          fi
+
+      - name: Smoke-test every CLI entry point (keyless)
+        # Proves the offline-fallback invariant end to end: each example's
+        # src/main.py must exit 0 with every provider key unset.
+        run: ./scripts/smoke.sh

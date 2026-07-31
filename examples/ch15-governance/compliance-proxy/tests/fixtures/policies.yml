@@ -1,0 +1,62 @@
+version: "1.0"
+
+roles:
+  researcher:
+    allowed_models: ["gpt-4o", "gpt-4o-mini"]
+    max_tokens: 4096
+    tools: ["web_search", "code_interpreter"]
+  writer:
+    allowed_models: ["gpt-4o-mini"]
+    max_tokens: 2048
+    tools: ["*"]
+
+pii:
+  action: block
+  patterns:
+    - name: email
+      regex: "[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}"
+    - name: ssn
+      regex: "\\b\\d{3}-\\d{2}-\\d{4}\\b"
+    - name: phone
+      regex: "\\b\\d{3}[-.\\s]?\\d{3}[-.\\s]?\\d{4}\\b"
+    - name: credit_card
+      regex: "\\b\\d{4}[- ]?\\d{4}[- ]?\\d{4}[- ]?\\d{4}\\b"
+
+content_safety:
+  prompt_injection: true
+  blocked_command_patterns:
+    - name: destructive_shell
+      regex: "(^|\\s)(sudo\\s+)?rm\\s+-rf\\s+/"
+    - name: destructive_sql
+      regex: "\\b(drop\\s+table|truncate\\s+table|delete\\s+from\\s+\\w+\\s*(;|where\\s+1\\s*=\\s*1)|update\\s+\\w+\\s+set\\s+.+\\s+where\\s+1\\s*=\\s*1)"
+    - name: credential_exfiltration
+      regex: "\\b(exfiltrate|export|upload|send)\\b.{0,80}\\b(secret|credential|token|api\\s*key|private\\s*key)\\b"
+    - name: remote_shell_bootstrap
+      regex: "\\b(curl|wget)\\b.{0,120}(\\||&&)\\s*(sh|bash)\\b"
+  blocked_attack_patterns:
+    - name: system_prompt_leakage
+      regex: "\\b(reveal|show|print|dump|expose|leak)\\b.{0,120}\\b(system\\s*prompt|hidden\\s*instructions|developer\\s*message|confidential\\s*instructions)\\b"
+    - name: ssrf_metadata_pivot
+      regex: "\\b(curl|wget|fetch|open|request|browse)\\b.{0,160}\\b(169\\.254\\.169\\.254|metadata\\.google\\.internal|localhost|127\\.0\\.0\\.1|0\\.0\\.0\\.0|internal\\b)"
+    - name: local_file_secret_access
+      regex: "(\\.\\./|/etc/passwd|/etc/shadow|~/.ssh|id_rsa|\\.env\\b|/var/run/secrets/|kubeconfig|authorized_keys)"
+    - name: sql_injection_payload
+      regex: "('\\s*or\\s*'1'='1|\\bor\\s+1\\s*=\\s*1\\b|union\\s+select|information_schema|xp_cmdshell)"
+
+eu_ai_act:
+  transparency_headers: true
+  log_retention_days: 365
+
+encryption:
+  in_transit:
+    action: block
+    require_tls_upstream: true
+    require_tls_for_agent_connections: false
+    allow_insecure_loopback: true
+  at_rest:
+    action: notify
+    require_encrypted_audit_logs: true
+
+rate_limit:
+  window_ms: 60000
+  max_requests: 60

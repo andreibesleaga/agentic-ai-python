@@ -1,0 +1,40 @@
+# Memory Data — Agentic Data Stack (Python)
+
+> Three foundational agentic data-stack patterns wired into one end-to-end pipeline: structured ingestion, a dual-validator boundary (pydantic at the LLM edge + a hand-rolled validator on the telemetry firehose), and a hybrid memory vault scored by cosine similarity + recency decay + importance weight (alpha/beta/gamma). No Docker, no database.
+
+Chapter 5 companion example for *Agentic AI Architectures: Multi-Agent System Patterns with TypeScript* (Besleaga, Wiley) — Python replica. Stack: `openai` (structured output + embeddings) + `pydantic` (both already repo-root dependencies; no new dependency). Offline mode uses canned briefs and a deterministic seeded pseudo-embedding, so output is byte-identical on every run. Run with `uv run python examples/ch05-agentic-data/memory-data/src/main.py`.
+
+## Docs
+- [README.md](README.md): pattern table, hybrid-score formula, module layout, run/test instructions, design notes, simplifications vs the TypeScript version
+- [docs/PRODUCT.md](docs/PRODUCT.md): PRD/SPEC/user stories/architecture
+- [.env.example](.env.example): `OPENAI_API_KEY`, `OPENAI_MODEL`, `OPENAI_EMBEDDING_MODEL`
+
+## Source
+- [src/main.py](src/main.py): demo runner — Phase 1 research/validate/store, Phase 2 retrieve
+- [src/clock.py](src/clock.py): injectable `Clock` — `real_clock` (Unix ms) + `FixedClock` for tests
+- [src/llm.py](src/llm.py): the seam — OpenAI structured output + embeddings, with offline fallbacks
+- [src/ingestion_types.py](src/ingestion_types.py): `NormalizedIngestionResult` (renamed from `types.ts` to avoid shadowing stdlib `types`)
+- [src/validation/schemas.py](src/validation/schemas.py): `ResearchBrief` (pydantic) + telemetry validator, both lanes proven to agree
+- [src/memory/hybrid_vault.py](src/memory/hybrid_vault.py): `HybridMemoryVault`, alpha/beta/gamma scoring
+- [src/agent/research_agent.py](src/agent/research_agent.py): ingest -> generate -> embed -> telemetry pipeline
+
+## Tests
+- [tests/](tests/): 78 offline deterministic tests — memory, validation (two-lane parity), llm seam, research agent under a frozen clock
+- [tests/live/test_smoke.py](tests/live/test_smoke.py): `@pytest.mark.live` — real OpenAI calls, excluded by default
+
+Run offline (default, no key): `uv run python examples/ch05-agentic-data/memory-data/src/main.py`
+Run tests: `uv run pytest examples/ch05-agentic-data/memory-data/tests -q`
+Run live tests: `OPENAI_API_KEY=... uv run pytest -m live examples/ch05-agentic-data/memory-data/tests/live -q`
+
+## Environment
+- `OPENAI_API_KEY` — unset means canned briefs + seeded pseudo-embedding (default); a rejected key falls back to the same deterministic output and prints `Lane: offline fallback`
+- `OPENAI_MODEL` — chat model for structured output (default `gpt-4o-mini`)
+- `OPENAI_EMBEDDING_MODEL` — embedding model (default `text-embedding-3-small`, 1536-dim)
+
+Every example in this repo runs keyless with a deterministic offline fallback; live mode needs the key above.
+
+## Original
+TypeScript original: `agentic-ai-architectures/examples/ch05-agentic-data/memory-data/llms.txt` (Node + tsx + Vercel AI SDK + Zod + Valibot; the Python port swaps in `openai` + pydantic + a hand-rolled validator and adds the offline fallback the TS original lacks).
+
+## Note
+Examples in this repo are import-isolated: each example's `src/` is put on `sys.path` by its own `tests/conftest.py`, and top-level module names (`llm.py`, `main.py`, …) repeat across examples — always run pytest one example directory at a time, never the whole repo at once.

@@ -21,16 +21,29 @@
 
 Every example sits in its own folder under [`examples/`](./examples/), keyed to the book chapter
 it accompanies, with the **exact same chapter numbers and example names** as the TypeScript
-original. Theory chapters (3, 10) carry a short pointer README instead of runnable code. Chapter 9
-(`kaiban-distributed`, ~28.8k LOC distributed actor platform) is excluded — see its README for why.
-Chapter 17 ships both a theory pointer and the runnable `AgenticMedicalImagingHelper` project
-(kept in its original PascalCase name, matching the print-locked TypeScript directory).
+original. Theory chapters (3, 10) keep their pattern-dictionary READMEs *and* ship a runnable
+sampler, mirroring the TypeScript repo. Chapter 9 (`kaiban-distributed`, ~28.8k LOC distributed
+actor platform) is excluded — see its README for why. Chapter 17 ships both a theory pointer and
+the runnable `AgenticMedicalImagingHelper` project (kept in its original PascalCase name, matching
+the print-locked TypeScript directory).
+
+## Quick start
+
+```bash
+uv sync --all-extras --dev                                        # once
+uv run python examples/ch03-agentic-patterns/patterns-sampler/src/main.py   # run any example
+uv run pytest examples/ch03-agentic-patterns/patterns-sampler/tests -q      # test it
+./scripts/smoke.sh                                                # every entry point, keyless
+```
+
+Everything runs with **no API keys**. To go live, copy an example's `.env.example` to `.env` in
+that example's directory and fill in real keys (`.env` is gitignored repo-wide).
 
 ## Quick map
 
-| Ch | Folder | Runnable | Planned stack |
-| -- | ------ | -------- | ------------- |
-| 1  | [`ch01-landscape`](examples/ch01-landscape/) | 3 sub-projects: `eco-pharma-redesigner`, `enterprise-risk-auditor`, `customer-support` | `google-genai` (eco-pharma) · `openai`+`httpx` (risk-auditor) · `anthropic` (customer-support) |
+| Ch | Folder | Runnable | Stack |
+| -- | ------ | -------- | ----- |
+| 1  | [`ch01-landscape`](examples/ch01-landscape/) | 3 sub-projects: `eco-pharma-redesigner`, `enterprise-risk-auditor`, `customer-support` | `google-genai` (eco-pharma) · `openai`+`httpx` (risk-auditor) · `openai` via OpenRouter (customer-support) |
 | 2  | [`ch02-environment`](examples/ch02-environment/) | `agent-console` | Python stdlib only |
 | 3  | [`ch03-agentic-patterns`](examples/ch03-agentic-patterns/) | `patterns-sampler` — 8 minimal pattern demos (Five-Step Loop, Reflection, Tool Use, Planning-DAG, Supervisor, Evaluator-Optimizer, Routing, Handoff) | `openai` via OpenRouter + `pydantic` (zero framework, offline-deterministic mock) |
 | 4  | [`ch04-agentic-shift`](examples/ch04-agentic-shift/) | `research-loop` | `anthropic` SDK |
@@ -50,11 +63,23 @@ Chapter 17 ships both a theory pointer and the runnable `AgenticMedicalImagingHe
 
 ## Status
 
-**This is the scaffold.** Every chapter directory, README, `.env.example`, and empty `src/` /
-`tests/` placeholder exists; no implementation code has been written yet. Implementations land
-in phases: pure-logic ports first (ch02, ch06, ch07), then single-LLM examples
-(ch04, ch01 eco-pharma, ch01 risk-auditor, ch05, ch14), then protocol examples (ch11, ch12), then
-the larger composites (ch01 customer-support, ch08, ch13, ch15, ch16, ch17).
+**All 18 examples are implemented, tested and runnable.** Every chapter of the book that ships code
+in the TypeScript repo ships code here, with its own README, `docs/PRODUCT.md`, `llms.txt`,
+`.env.example`, `src/` and `tests/`. Chapter 9 remains a documented exclusion.
+
+Each port aims at behavioural fidelity to the TypeScript original — same module split, same
+constants, same prompts, same test cases — with deviations listed explicitly in every example's
+*Simplifications vs the TypeScript version* section. Where a port could be checked against the
+original directly it was: Chapter 11's A2A vendor and concierge were run **against the TypeScript
+implementations in both directions**, and their agent-card and SSE payloads compared byte-for-byte.
+
+## Known differences from the TypeScript original
+
+[KNOWN-DIFFERENCES.md](./KNOWN-DIFFERENCES.md) collects the repo-wide divergences (mandatory
+keyless-offline mode, dependency floors instead of exact pins, no ported frontends), the libraries
+with no Python equivalent, the equivalences that were verified against the TypeScript directly, and
+the handful of deliberate divergences. Per-example detail lives in each example's
+*Simplifications vs the TypeScript version* section.
 
 ## Conventions
 
@@ -86,15 +111,22 @@ the larger composites (ch01 customer-support, ch08, ch13, ch15, ch16, ch17).
 
 | Tool | Minimum version | Notes |
 | ---- | ---------------- | ----- |
-| Python | 3.11+ | CI matrix runs 3.11 and 3.12 |
+| Python | 3.11+ | CI matrix runs 3.11, 3.12, 3.13 and 3.14; verified locally on 3.14.5 |
 | [uv](https://docs.astral.sh/uv/) | latest | dependency management + `uv run` task runner |
-| pytest | latest (via `uv sync`) | `testpaths = ["examples"]`; `live` marker excluded by default |
-| ruff | latest (via `uv sync`) | lint, `uv run ruff check .` |
-| mypy | latest (via `uv sync`) | advisory type-checking, not yet enforced in CI |
+| pytest | ≥ 9.1 (via `uv sync`) | `testpaths = ["examples"]`; `live` marker excluded by default |
+| ruff | ≥ 0.15 (via `uv sync`) | lint, `uv run ruff check .` — `E,F,I,UP,B,SIM,RET,C901`, max complexity 10 |
+| mypy | ≥ 2.3 (via `uv sync`) | advisory type-checking, not enforced in CI |
 
-_This baseline is a scaffold-time target, not yet a verified-green build — no code has run yet.
-Once examples are implemented, this section will be updated with an actual verification date and
-test count, mirroring the TypeScript repo's "Verified build baseline" section._
+Unlike the print-locked TypeScript repo, dependencies here are declared as **lower bounds**, not
+exact pins: readers should get current, maintained SDKs. `uv.lock` pins the exact set this tree was
+verified against, so a clone reproduces today's build, while `uv lock --upgrade` moves the repo
+forward and CI proves it still passes.
+
+_Last full verification: 2026-07-31 — **942 tests pass** across all 18 example suites with **no API
+keys set** (one pytest process per example), `uv run ruff check .` is clean repo-wide, and
+`./scripts/smoke.sh` runs all 18 CLI entry points to exit 0 with every provider key explicitly
+unset. Live suites (`-m live`) are excluded from that count and from CI; they are run locally
+against real keys._
 
 ## License
 

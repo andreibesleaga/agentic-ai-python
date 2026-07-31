@@ -1,0 +1,41 @@
+# Observable Agent (Python)
+
+> The simplest observable autonomous agent (§14.9): a ReAct-shaped loop with three hard guardrails (token/iteration/wall-clock), a circuit breaker that degrades to a cheaper model at 75% of the token budget, and a Verifier Agent — deliberately a different SDK and model family — gating the final answer. Every level emits an OTel span with GenAI semantic-convention attributes.
+
+Chapter 14 (§14.9) companion example for *Agentic AI Architectures: Multi-Agent System Patterns with TypeScript* (Besleaga, Wiley) — Python replica. Stack: `openai` (ReAct loop, via OpenRouter) + `anthropic` (verifier, via OpenRouter's Anthropic-shaped surface) + `pydantic` — all root dependencies — plus `opentelemetry-sdk`, optional at import time: the example and its whole test suite run without it, and the real trace tree lights up the moment it is installed. Run with `uv run python examples/ch14-observability-testing-economics/observable-agent/src/main.py`.
+
+## Docs
+- [README.md](README.md): guardrail table, span hierarchy diagram, module layout, backend wiring table (Jaeger/Phoenix/Langfuse/Helicone/Datadog), full simplifications-vs-TypeScript rationale
+- [docs/PRODUCT.md](docs/PRODUCT.md): unified PRD/SPEC/user stories/architecture
+- [.env.example](.env.example): `OPENROUTER_API_KEY`, the model trio, `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT`
+
+## Source
+- [src/config.py](src/config.py): `MAX_TOKENS` / `MAX_ITERATIONS` / `MAX_WALL_CLOCK_MS` / `DEGRADE_AT` / the model trio
+- [src/result.py](src/result.py): the pydantic `Result` model
+- [src/instrument.py](src/instrument.py): OTel init — `ConsoleSpanExporter` by default, OTLP optional, no-op fallback
+- [src/llm.py](src/llm.py): the LLM seam — client protocols, offline stubs, OpenRouter clients, factories
+- [src/verifier.py](src/verifier.py): `verify(goal, candidate)` — `anthropic` SDK + `openai/gpt-4o-mini`
+- [src/agent.py](src/agent.py): `run_agent(goal)` — ReAct loop + budget meter + circuit breaker
+- [src/main.py](src/main.py): CLI entry point
+
+## Tests
+- [tests/](tests/): 18 offline deterministic tests — budget guards, circuit breaker, verifier verdicts, full agent loop (happy/reject/multi-iteration), llm seam fallback
+- [tests/live/test_smoke.py](tests/live/test_smoke.py): `@pytest.mark.live` — opt-in real OpenRouter smoke test
+
+Run offline (default, no key): `uv run python examples/ch14-observability-testing-economics/observable-agent/src/main.py`
+Run tests: `uv run pytest examples/ch14-observability-testing-economics/observable-agent/tests -q`
+Run live tests: `uv run pytest examples/ch14-observability-testing-economics/observable-agent/tests -m live`
+
+## Environment
+- `OPENROUTER_API_KEY` — unset means deterministic offline stubs for both the loop and the verifier (default)
+- `OPENROUTER_MODEL_PRIMARY` / `OPENROUTER_MODEL_SMALL` / `OPENROUTER_MODEL_VERIFIER` — the model trio (verifier deliberately a different family)
+- `OTEL_EXPORTER_OTLP_ENDPOINT` — optional OTLP/HTTP receiver; unset uses the console exporter
+- `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT` — defaults `false`; this example never puts prompt/response bodies on a span regardless
+
+Every example in this repo runs keyless with a deterministic offline fallback. Exit code mirrors the TypeScript original: `0` ok, `1` guardrail tripped or verifier rejected, `99` unexpected error.
+
+## Original
+TypeScript original: `agentic-ai-architectures/examples/ch14-observability-testing-economics/observable-agent/llms.txt` (Bun + OpenRouter + OpenTelemetry, auto-instrumented via Traceloop; the Python port hand-writes the same three spans instead, since Traceloop has no Python equivalent, and adds the offline fallback the TS original lacks).
+
+## Note
+Examples in this repo are import-isolated: each example's `src/` is put on `sys.path` by its own `tests/conftest.py`, and top-level module names (`llm.py`, `agent.py`, …) repeat across examples — always run pytest one example directory at a time, never the whole repo at once.

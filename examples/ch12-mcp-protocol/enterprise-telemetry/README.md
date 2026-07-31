@@ -1,48 +1,222 @@
-# Enterprise Telemetry
+# Enterprise Telemetry — Minimal MCP Server (Python)
 
 Chapter 12 — [`The Model Context Protocol`](../../ch12-mcp-protocol/) · Python replica of the TypeScript original at
 [`agentic-ai-architectures/examples/ch12-mcp-protocol/enterprise-telemetry`](https://github.com/andreibesleaga/agentic-ai-architectures/tree/main/examples/ch12-mcp-protocol/enterprise-telemetry).
 
-Planned stack: **mcp, pydantic**.
+Ch12 §12.9 hands-on. A tiny MCP server built on the **official `mcp` Python SDK**
+(`FastMCP`), exposing one tool — `fetch_customer_telemetry` — whose input schema
+is derived from the Python function signature, plus a demo client that spawns
+the server over stdio and drives it end-to-end. No API key, no network, no
+Docker: it runs and tests fully offline.
+
+## Product design
+
+See [`docs/PRODUCT.md`](./docs/PRODUCT.md) for the unified PRD / SPEC / user stories / architecture.
 
 ## What it demonstrates
 
-The canonical MCP port: an `mcp` FastMCP server exposing one tool, `fetch_customer_telemetry` (`customer_id: str` >=5 chars, `include_billing: bool` optional), returning a text summary plus a JSON dump with in-band errors (never raised exceptions); a client spawns the server over stdio via `mcp.client.stdio` and calls `list_tools` / `call_tool`.
+- **The tool signature *is* the contract.** `@mcp.tool()` reads the annotations,
+  builds a pydantic model, and publishes the derived JSON Schema in
+  `tools/list`; the SDK validates every `tools/call` against that same schema
+  before the handler runs. That is the Python counterpart of the manuscript's
+  `ZodRawShape` (§12.9.4).
+- **In-band errors.** A failure comes back as `isError: true` inside a
+  well-formed tool result — text the model can read and self-correct from —
+  never as a raised exception that kills the session.
+- **Stdio hygiene.** Stdout is reserved for JSON-RPC frames; every diagnostic
+  goes to stderr. One stray `print()` would corrupt the protocol stream.
+- **Structured content.** Two text parts come back: a natural-language summary
+  and the JSON-serialised payload.
+- **The LLM seam.** The summary is model-generated when `OPENROUTER_API_KEY` is
+  set and a deterministic template otherwise — *and* when the live call fails.
+  A flaky provider can never break a tool call.
 
-## Simplifications vs the TypeScript version
+The wire contract is byte-for-byte the TypeScript original's: same tool name,
+same **camelCase** argument names (`customerId`, `includeBilling`), same
+response shape. The same host configuration drives either implementation.
 
-- `new Date().toISOString()` becomes a fixed timestamp gated behind a `TELEMETRY_FAKE_NOW` env var for deterministic tests — same technique as the TypeScript original.
+## Module layout
 
-## Status
-
-Scaffold only — no implementation yet. `src/` and `tests/` are placeholders (each holds a `.gitkeep`).
-Implementation lands chapter by chapter as this repo's port of the TypeScript companion progresses.
+```
+src/
+├── data.py      # pure core: TelemetryFacts + Billing, the mock backend, resolve_now()
+├── llm.py       # the LLM seam: template_summary() / summarize_telemetry()
+├── server.py    # FastMCP server: tool registration, handler, stdio main()
+├── client.py    # spawn recipe + connect() session helper + run_demo()
+└── main.py      # thin entry point: parse argv, load .env, run the demo
+tests/
+├── conftest.py            # puts src/ on sys.path
+├── test_telemetry_tool.py # in-process: clock seam, record, template, in-band error
+├── test_mcp_stdio.py      # real subprocess round-trip: criteria (a)-(d)
+└── live/test_smoke.py     # @pytest.mark.live — real OpenRouter call, excluded by default
+```
 
 ## Run offline
 
-```bash
-uv run python examples/ch12-mcp-protocol/enterprise-telemetry/src/main.py     # pending implementation
-```
-
-Offline runs use the deterministic fallback described in the repo root README — no API key required.
-
-## Run live
+No environment variables needed — this is the default.
 
 ```bash
-cp examples/ch12-mcp-protocol/enterprise-telemetry/.env.example examples/ch12-mcp-protocol/enterprise-telemetry/.env
-# edit examples/ch12-mcp-protocol/enterprise-telemetry/.env with real keys
-uv run python examples/ch12-mcp-protocol/enterprise-telemetry/src/main.py     # pending implementation
+uv run python examples/ch12-mcp-protocol/enterprise-telemetry/src/main.py
+uv run python examples/ch12-mcp-protocol/enterprise-telemetry/src/main.py CUST-99999
 ```
+
+`main.py` runs the demo client, which spawns `src/server.py` as a subprocess,
+lists its tools and calls one. Expected output:
+
+```
+Discovered tools:
+  - fetch_customer_telemetry - Retrieve real-time telemetry and (optionally) billing for a Customer ID.
+    inputSchema: {"properties": {"customerId": {"minLength": 5, "type": "string"}, "includeBilling": {"default": false, "type": "boolean"}}, "required": ["customerId"], "type": "object"}
+
+Calling fetch_customer_telemetry(customerId="CUST-12345", includeBilling=true)...
+
+isError: False
+---
+Customer CUST-12345 is on the Enterprise plan with 142 active seats.
+---
+{
+  "customerId": "CUST-12345",
+  "plan": "Enterprise",
+  "activeSeats": 142,
+  "lastSeenAt": "2026-01-15T09:30:00Z",
+  "billing": { "mrr": 9800, "currency": "USD" }
+}
+```
+
+To run the server on its own (what a real MCP host does for you):
+
+```bash
+uv run python examples/ch12-mcp-protocol/enterprise-telemetry/src/server.py
+```
+
+It then waits on stdin for JSON-RPC frames — that is expected, not a hang.
+
+## Run live (env vars)
+
+```bash
+cp examples/ch12-mcp-protocol/enterprise-telemetry/.env.example \
+   examples/ch12-mcp-protocol/enterprise-telemetry/.env
+$EDITOR examples/ch12-mcp-protocol/enterprise-telemetry/.env   # set OPENROUTER_API_KEY
+uv run python examples/ch12-mcp-protocol/enterprise-telemetry/src/main.py
+```
+
+| Variable | Required | Effect |
+|---|---|---|
+| `OPENROUTER_API_KEY` | no | Summary text is generated by a model. Unset → deterministic template. |
+| `OPENROUTER_MODEL` | no | Overrides the default model, `anthropic/claude-haiku-4.5`. |
+| `TELEMETRY_FAKE_NOW` | no | Pins `lastSeenAt` to a fixed ISO-8601 string. Unset → real UTC now. |
+
+The SDK's default child environment is a small allowlist (`HOME`, `PATH`,
+`SHELL`, `TERM`, `USER`, `LOGNAME`) that deliberately excludes secrets, so
+`client.forwarded_env()` forwards exactly these three variables to the spawned
+server and nothing else.
 
 ## Test
 
 ```bash
-uv run pytest examples/ch12-mcp-protocol/enterprise-telemetry                 # pending implementation; offline + keyless by default
-uv run pytest examples/ch12-mcp-protocol/enterprise-telemetry -m live         # live suite, requires real keys in .env
+# offline, deterministic, keyless (this is what CI runs)
+uv run pytest examples/ch12-mcp-protocol/enterprise-telemetry/tests -q
+
+# live smoke test (one real OpenRouter call) - requires a key
+OPENROUTER_API_KEY=sk-or-... uv run pytest -m live \
+    examples/ch12-mcp-protocol/enterprise-telemetry/tests/live -q
 ```
 
-## Environment variables
+`tests/test_mcp_stdio.py` ports the TypeScript suite case for case, spawning the
+real server as a subprocess over stdio and asserting each §12.9 acceptance
+criterion (Table 12-4):
 
-- `OPENROUTER_API_KEY` — Enables LLM-generated summary text. Offline: deterministic template.
-- `OPENROUTER_MODEL` — Overrides the OpenRouter model.
-- `TELEMETRY_FAKE_NOW` — Fixes the reported timestamp for deterministic tests.
+- **(a)** the tool is registered with a signature-derived input schema — the
+  published JSON Schema carries `customerId: {type: "string", minLength: 5}`,
+  an optional `includeBilling: boolean`, and `required: ["customerId"]`;
+- **(b₁)** invalid input (`customerId: "x"`) comes back as `isError: true`
+  in-band, never raised;
+- **(b₂)** the happy path returns two text parts, and the JSON part matches the
+  requested customer exactly — including `lastSeenAt`, because the fake clock
+  reaches the child process;
+- **(c)** diagnostics land on stderr (read back from the child's captured stderr
+  file); stdout stayed pure JSON-RPC, or the client's parser would have failed
+  before the assertion ran;
+- **(d)** the official MCP SDK is v1 and the tools capability really was
+  negotiated over the wire (the Python analogue of the TypeScript suite's
+  `tsc --noEmit` + SDK major pin).
+
+`tests/test_telemetry_tool.py` covers the parts a round-trip cannot inspect
+cheaply: the clock seam, the mock record, the deterministic template, and the
+handler's in-band error branch (reached by injecting a summariser that raises).
+
+**Offline-safety guarantee.** The suite cannot call OpenRouter even with a real
+key in your `.env`. The child's environment is an explicit dict —
+`{"TELEMETRY_FAKE_NOW": ...}` — so the server subprocess never sees
+`OPENROUTER_API_KEY` at all. This replaces the TypeScript version's
+`bunfig.toml` preload hack (`src/test-setup.ts`) with a structural guarantee.
+
+There are no sleeps and no ports: the client's `initialize()` handshake *is* the
+readiness signal, and leaving the `connect()` block terminates the child process
+on the success and the failure path alike.
+
+## Connect to a real MCP host
+
+For Claude Desktop, add to `claude_desktop_config.json`:
+
+```json
+{
+  "mcpServers": {
+    "telemetry": {
+      "command": "/absolute/path/to/agentic-ai-python/.venv/bin/python",
+      "args": ["/absolute/path/to/examples/ch12-mcp-protocol/enterprise-telemetry/src/server.py"]
+    }
+  }
+}
+```
+
+Use the virtualenv's interpreter explicitly — a bare `"python"` would resolve to
+whatever is on the host's `PATH`, which will not have the `mcp` package.
+Cursor, VS Code (via the GitHub Copilot extension), and any other MCP-capable
+host take an equivalent stdio launch entry.
+
+## Simplifications vs the TypeScript version
+
+- **`FastMCP` instead of `McpServer` + explicit `StdioServerTransport`.** The
+  Python SDK's ergonomic layer registers the tool from the function signature
+  and owns the transport (`mcp.run(transport="stdio")`), so there is no separate
+  `server.connect(transport)` step. The low-level `mcp.server.lowlevel.Server`
+  API mirrors the TypeScript one more literally but is far noisier.
+- **No server `version` string.** The TypeScript server declares
+  `{name, version: "1.0.0"}`; `FastMCP.__init__` takes `name` and `instructions`
+  but no `version`, so `serverInfo.version` reports the SDK's own version.
+  Setting it would mean reaching into a private attribute.
+- **No `SIGINT`/`SIGTERM` handlers.** The TypeScript server installs them so the
+  test runner can tear the process down; the Python SDK's `stdio_client`
+  terminates the child process tree itself when the client context exits, so
+  they would be dead code.
+- **Startup log wording.** The TypeScript server logs
+  `"MCP telemetry server connected over stdio."` *after* `connect()` returns.
+  `mcp.run()` blocks, so there is no post-connect hook; this port logs
+  `"MCP telemetry server listening on stdio."` just before handing over. Same
+  purpose, honest tense.
+- **`openai` SDK instead of hand-rolled `fetch`.** `llm.py` uses
+  `AsyncOpenAI(base_url="https://openrouter.ai/api/v1")` rather than a raw HTTP
+  call. Same provider, same default model (`anthropic/claude-haiku-4.5`), same
+  three-case fallback contract, one less hand-written HTTP client. No new
+  dependency — `openai` is already a repo-root dependency.
+- **`TelemetryFacts` lives in `data.py`, not `llm.py`.** In the TypeScript
+  original the type sits beside the summariser. Moving it into the pure-core
+  module keeps the dependency direction one-way (`llm → data`) instead of having
+  the core reach into the network adapter.
+- **`fetch_customer_from_database` is synchronous.** The TypeScript mock is
+  `async` (a placeholder for a real query). Keeping the pure core synchronous
+  matches the repo's architecture rule; the tool handler itself is still `async`.
+- **The summariser is injected.** `build_telemetry_result(..., summarize=...)`
+  takes its collaborator as a parameter, so the in-band error path is tested
+  in-process with no subprocess and no monkeypatching. The TypeScript version
+  never tests that branch.
+- **`TELEMETRY_FAKE_NOW` replaces `new Date().toISOString()`** for determinism,
+  as specified in the port plan. Unset, behaviour is identical to TypeScript.
+- **No `screenshot.png`.** The architecture diagrams (`context`, `runtime`,
+  `components`) are carried over unchanged from the TypeScript original; a
+  Python terminal capture has not been taken.
+- **Out of scope, deliberately (same as the original).** OAuth 2.1 / PKCE,
+  Streamable HTTP transport, elicitation, dynamic resource templates, tool
+  pinning. §12.5, §12.6 and §12.8 describe the production posture; this example
+  is the minimal chassis those features layer on top of.

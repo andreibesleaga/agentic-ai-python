@@ -1,0 +1,38 @@
+# Enterprise Telemetry — MCP Server (Python)
+
+> A minimal Model Context Protocol (MCP) server built on the official `mcp` Python SDK (`FastMCP`), exposing one tool — `fetch_customer_telemetry` — whose input schema is derived directly from the Python function signature, with in-band errors and a demo client that spawns the server over stdio.
+
+Chapter 12 (§12.9) companion example for *Agentic AI Architectures: Multi-Agent System Patterns with TypeScript* (Besleaga, Wiley) — Python replica. Stack: official `mcp` SDK (`FastMCP`) + `openai` (via OpenRouter, for the optional LLM summary) — both already repo-root dependencies. The wire contract (tool name, camelCase argument names `customerId`/`includeBilling`, response shape) is byte-for-byte the TypeScript original's. Run with `uv run python examples/ch12-mcp-protocol/enterprise-telemetry/src/main.py [CUSTOMER_ID]`.
+
+## Docs
+- [README.md](README.md): what it demonstrates, module layout, acceptance criteria (Table 12-4), Claude Desktop / MCP host connection recipe, simplifications vs the TypeScript version
+- [docs/PRODUCT.md](docs/PRODUCT.md): PRD/SPEC/user stories/architecture
+- [.env.example](.env.example): `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`, `TELEMETRY_FAKE_NOW` (all optional)
+
+## Source
+- [src/data.py](src/data.py): pure core — `TelemetryFacts` + `Billing`, the mock backend, `resolve_now()`
+- [src/llm.py](src/llm.py): the LLM seam — `template_summary()` / `summarize_telemetry()`
+- [src/server.py](src/server.py): the `FastMCP` server — tool registration, handler, stdio `main()`
+- [src/client.py](src/client.py): spawn recipe + `connect()` session helper + `run_demo()`
+- [src/main.py](src/main.py): thin entry point — parse argv, load `.env`, run the demo
+
+## Tests
+- [tests/](tests/): `test_telemetry_tool.py` (in-process: clock seam, record, template, in-band error) + `test_mcp_stdio.py` (real subprocess round-trip, criteria a-d)
+- [tests/live/test_smoke.py](tests/live/test_smoke.py): `@pytest.mark.live` — real OpenRouter call, excluded by default
+
+Run offline (default, no key): `uv run python examples/ch12-mcp-protocol/enterprise-telemetry/src/main.py`
+Run tests: `uv run pytest examples/ch12-mcp-protocol/enterprise-telemetry/tests -q`
+Run live tests: `OPENROUTER_API_KEY=... uv run pytest -m live examples/ch12-mcp-protocol/enterprise-telemetry/tests/live -q`
+
+## Environment
+- `OPENROUTER_API_KEY` — unset means the summary is a deterministic template (default); a live call failure falls back to the same template
+- `OPENROUTER_MODEL` — overrides the model (default `anthropic/claude-haiku-4.5`)
+- `TELEMETRY_FAKE_NOW` — pins `lastSeenAt` to a fixed ISO-8601 string for deterministic assertions (default: real UTC now)
+
+Every example in this repo runs keyless with a deterministic offline fallback. The offline test suite is structurally guaranteed key-safe: the spawned server subprocess's environment is an explicit dict that never includes `OPENROUTER_API_KEY`, even if one is set in your shell.
+
+## Original
+TypeScript original: `agentic-ai-architectures/examples/ch12-mcp-protocol/enterprise-telemetry/llms.txt` (Bun + `@modelcontextprotocol/sdk`; the Python port uses the official `mcp` SDK's `FastMCP` ergonomic layer instead of the low-level `McpServer` + explicit transport).
+
+## Note
+Examples in this repo are import-isolated: each example's `src/` is put on `sys.path` by its own `tests/conftest.py`, and top-level module names (`llm.py`, `client.py`, …) repeat across examples — always run pytest one example directory at a time, never the whole repo at once.

@@ -1,0 +1,43 @@
+# Archetype Arena (Python)
+
+> The four canonical multi-agent team archetypes (hierarchical, consensus, round-robin, blackboard) run on one shared four-ticket workload, each wrapped in a metrics collector, so §10.4's "no archetype dominates" becomes a comparable table. Every archetype is built from one primitive: a single LLM call, JSON-parsed and pydantic-validated with a typed-error retry-once.
+
+Chapter 10 (§10.4/§10.5) companion example for *Agentic AI Architectures: Multi-Agent System Patterns with TypeScript* (Besleaga, Wiley) — Python replica. Stack: `openai` (pointed at OpenRouter) + `pydantic`, both already repo-root dependencies — no framework (no Agents SDK / LangGraph), matching the TS original's stance that these four patterns are plain control flow over one visible LLM call. Run with `uv run python examples/ch10-team-archetypes/archetype-arena/src/main.py [hierarchical|consensus|roundrobin|blackboard|compare]`.
+
+## Docs
+- [README.md](README.md): archetype table (strength/weakness per §10.1), architecture diagrams, metrics table, run/test instructions, simplifications vs the TypeScript version
+- [docs/PRODUCT.md](docs/PRODUCT.md): unified PRD/SPEC/user stories/architecture
+- [.env.example](.env.example): `OPENROUTER_API_KEY` + the three model-tier vars (offline default noted)
+
+## Source
+- [src/main.py](src/main.py): entry point — `compare` (default) or a single archetype with a trace
+- [src/compare.py](src/compare.py): runs all four on the same batch, renders the §10.5-style metrics table
+- [src/archetypes/hierarchical.py](src/archetypes/hierarchical.py): supervisor classify -> delegate -> QA
+- [src/archetypes/consensus.py](src/archetypes/consensus.py): three generalists propose (`asyncio.gather`) -> vote -> moderator on ties
+- [src/archetypes/round_robin.py](src/archetypes/round_robin.py): deterministic LLM-free dispatch across a flat worker pool
+- [src/archetypes/blackboard.py](src/archetypes/blackboard.py): confidence-bid speaker selection with a `max_rounds` hard stop
+- [src/llm.py](src/llm.py): the LLM seam — `Llm`, `MockLlm`, `OpenRouterLlm`, `make_llm`
+- [src/agent.py](src/agent.py): `make_agent()` — one LLM call + pydantic validation + retry-once
+- [src/metrics.py](src/metrics.py): `MetricsCollector` — wall ms, LLM calls, coordination calls, tokens
+- [src/tickets.py](src/tickets.py): the shared four-ticket workload + `TicketResolution` model
+- [src/trace.py](src/trace.py): aligned trace printer + injectable `Clock`
+
+## Tests
+- [tests/](tests/): 19 offline deterministic tests — metrics, archetypes (vote counting, rotation, bid termination), compare
+- [tests/live/test_smoke.py](tests/live/test_smoke.py): `@pytest.mark.live` — hierarchical over ticket T1, live
+
+Run offline (default, no key): `uv run python examples/ch10-team-archetypes/archetype-arena/src/main.py`
+Run tests: `uv run pytest examples/ch10-team-archetypes/archetype-arena/tests -q`
+Run live tests: `uv run pytest examples/ch10-team-archetypes/archetype-arena/tests -m live`
+
+## Environment
+- `OPENROUTER_API_KEY` — unset means every archetype runs against the deterministic `MockLlm` (default)
+- `OPENROUTER_MODEL` / `OPENROUTER_MODEL_SMALL` / `OPENROUTER_MODEL_FRONTIER` — model tier overrides
+
+Every example in this repo runs keyless with a deterministic offline fallback; live mode needs the key above.
+
+## Original
+TypeScript original: `agentic-ai-architectures/examples/ch10-team-archetypes/archetype-arena/llms.txt` (Bun + `openai` SDK against OpenRouter — this Python port is described in its own README as a line-for-line faithful port; see `docs/PRODUCT.md` §7 for the exact deviations).
+
+## Note
+Examples in this repo are import-isolated: each example's `src/` is put on `sys.path` by its own `tests/conftest.py`, and top-level module names (`llm.py`, `agent.py`, …) repeat across examples — always run pytest one example directory at a time, never the whole repo at once.

@@ -1,0 +1,46 @@
+# Hybrid Agent (Python)
+
+> The simplest hybrid agentic architecture (§16.7): a cloud LLM (OpenRouter) reasons, a sandbox executes generated commands, and a localized MCP server over SQLite serves data, so the model never touches the file system directly. The ~70-line orchestrator is the §16.7.4 skeleton; everything else is the substrate that makes it run. `LocalSandbox` is intentionally unhardened — a worked example of what not to ship (the Kubernetes-isolated version is the TS-only tier, excluded from this port).
+
+Chapter 16 (§16.7) companion example for *Agentic AI Architectures: Multi-Agent System Patterns with TypeScript* (Besleaga, Wiley) — Python replica. Stack: `openai` (pointed at OpenRouter) + official `mcp` SDK (Streamable HTTP, both client and server) + `sqlite3` (stdlib) — all already repo-root dependencies. Run with `uv run python examples/ch16-future-scalable-evolving/hybrid-agent/src/main.py`.
+
+## Docs
+- [README.md](README.md): what it demonstrates, the sandbox warning, module layout, run/test instructions, full simplifications-vs-TypeScript rationale (the whole Kubernetes tier is excluded per the port plan)
+- [docs/PRODUCT.md](docs/PRODUCT.md): PRD/SPEC/user stories/architecture
+- [.env.example](.env.example): `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`, `MCP_ENDPOINT`, `TOKEN_BUDGET`, `MAX_ITER`, `REFLECTIONS_PATH`, `MCP_HOST`/`MCP_PORT`/`MCP_DB_DIR`
+
+## Source
+- [src/schemas.py](src/schemas.py): `Plan` + `Step` + `safe_parse_plan` — the §16.7.4 typed boundary
+- [src/config.py](src/config.py): `Config.from_env()` — caps, model id, endpoints, read once and passed down
+- [src/sandbox.py](src/sandbox.py): `AgentSandbox` protocol + `LocalSandbox` (host-shell, unhardened by design)
+- [src/mcp_client.py](src/mcp_client.py): `HttpMcpClient` — official `mcp` SDK over Streamable HTTP
+- [src/llm.py](src/llm.py): `OpenRouterLlm` + `OfflineLlm` + `make_llm()` — the LLM seam
+- [src/reflection.py](src/reflection.py): `write_reflection()` — append-only JSONL (§6.4 Experience Buffer hook)
+- [src/orchestrator.py](src/orchestrator.py): `run_hybrid_agent(goal, ctx)` — the §16.7.4 loop
+- [src/seed.py](src/seed.py): seeds 50 synthetic orders into SQLite, idempotent
+- [src/mcp_server.py](src/mcp_server.py): `FastMCP` server — `query_orders` over Streamable HTTP
+- [src/main.py](src/main.py): thin entry point — build collaborators, run, print
+
+## Tests
+- [tests/](tests/): schemas, orchestrator (budget/iteration caps, schema reject), reflection (JSONL append-only), sandbox (cwd jail, timeout, unhardened-by-design), mcp_server (real subprocess + real client over Streamable HTTP)
+- [tests/live/test_smoke.py](tests/live/test_smoke.py): `@pytest.mark.live` — real OpenRouter + a real MCP server, excluded by default
+
+Run offline (default, no key): `uv run python examples/ch16-future-scalable-evolving/hybrid-agent/src/main.py`
+Run tests: `uv run pytest examples/ch16-future-scalable-evolving/hybrid-agent/tests -q`
+Run live tests: `OPENROUTER_API_KEY=... uv run pytest -m live examples/ch16-future-scalable-evolving/hybrid-agent/tests/live -q`
+
+## Environment
+- `OPENROUTER_API_KEY` — unset means the deterministic planner in `src/llm.py` runs (default); a live call that raises falls back to the same deterministic plan
+- `OPENROUTER_MODEL` — default `google/gemini-2.5-flash`
+- `MCP_ENDPOINT` — where the Streamable-HTTP MCP server is reachable (default `http://127.0.0.1:8080/mcp`); with no server running, tool calls degrade to an error value in the trace rather than aborting
+- `TOKEN_BUDGET` / `MAX_ITER` — hard caps on the loop (defaults `20000` / `5`)
+- `REFLECTIONS_PATH` — where the reflection JSONL is appended (default `./reflections.jsonl`)
+- `MCP_HOST` / `MCP_PORT` / `MCP_DB_DIR` — only read by `src/mcp_server.py`
+
+Every example in this repo runs keyless with a deterministic offline fallback.
+
+## Original
+TypeScript original: `agentic-ai-architectures/examples/ch16-future-scalable-evolving/hybrid-agent/llms.txt` (Bun + OpenRouter + Docker + kind, with a real `KubernetesSandbox` and three test tiers including full K8s E2E). This port keeps only `LocalSandbox` and the offline/live-API tiers; the Kubernetes tier is excluded entirely, per the port plan.
+
+## Note
+Examples in this repo are import-isolated: each example's `src/` is put on `sys.path` by its own `tests/conftest.py`, and top-level module names (`llm.py`, `config.py`, …) repeat across examples — always run pytest one example directory at a time, never the whole repo at once.

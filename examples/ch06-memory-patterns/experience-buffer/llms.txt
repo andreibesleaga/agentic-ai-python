@@ -1,0 +1,29 @@
+# Experience Buffer (Python)
+
+> A minimal prioritized Experience Buffer: a SumTree for O(log N) priority-weighted sampling, pydantic-validated records, and JSON persistence so reflections survive a process restart. ~160 lines, no LLM or network call at all.
+
+Chapter 6 (§6.7) companion example for *Agentic AI Architectures: Multi-Agent System Patterns with TypeScript* (Besleaga, Wiley) — Python replica. Stack: `pydantic` only (already a repo-root dependency; no new dependency). Run with `uv run python examples/ch06-memory-patterns/experience-buffer/src/main.py`.
+
+## Docs
+- [README.md](README.md): the four memory primitives, module layout, acceptance criteria (Table 6-4), simplifications vs the TypeScript version
+- [docs/PRODUCT.md](docs/PRODUCT.md): PRD/SPEC/user stories/architecture
+- [.env.example](.env.example): none used — the file exists only for repo-wide layout consistency
+
+## Source
+- [src/buffer.py](src/buffer.py): `Experience` (pydantic), `SumTree`, `ExperienceBuffer` — the whole example
+- [src/main.py](src/main.py): CLI demo — 10 experiences in, 1000-trial sampling out (seeded RNG, deterministic)
+
+## Tests
+- [tests/](tests/): 5 tests, keyless, offline, deterministic — the full port of the TypeScript `buffer.test.ts`, case for case. No `tests/live/` — nothing here can run live.
+
+Run: `uv run python examples/ch06-memory-patterns/experience-buffer/src/main.py`
+Run tests: `uv run pytest examples/ch06-memory-patterns/experience-buffer/tests -q`
+
+## Environment
+None. This example makes no LLM or API call and reads no environment variable — it is keyless by construction, not by fallback.
+
+## Original
+TypeScript original: `agentic-ai-architectures/examples/ch06-memory-patterns/experience-buffer/llms.txt` (Bun + Zod; same SumTree, same on-disk JSON format — a `buffer.json` written by either version is readable by the other).
+
+## Note
+Examples in this repo are import-isolated: each example's `src/` is put on `sys.path` by its own `tests/conftest.py`, and top-level module names (`buffer.py`, `main.py`, …) repeat across examples — always run pytest one example directory at a time, never the whole repo at once. Chapter 7's `validation-reasoning-loop` vendors a byte-identical copy of `src/buffer.py`.

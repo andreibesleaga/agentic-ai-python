@@ -1,0 +1,47 @@
+# Personal Agent (Python)
+
+> The simplest local personal agent exhibiting every Chapter 13 primitive at once: a state-machine orchestrator, a self-hosted sandboxed filesystem MCP server, multi-channel (CLI + Telegram) and multi-modal (vision) input, a DM-pairing approval gate, per-run budget caps, and OTel-shaped span telemetry.
+
+Chapter 13 (§13.10) companion example for *Agentic AI Architectures: Multi-Agent System Patterns with TypeScript* (Besleaga, Wiley) — Python replica. Stack: `anthropic` + official `mcp` SDK (both already repo-root dependencies) + optional `python-telegram-bot` extra. Unlike the TS original (a client-only wrapper around npm's filesystem server), this port ships its own MCP filesystem server so the sandbox containment rule is directly unit-testable. Run with `uv run python examples/ch13-advanced-agentic/personal-agent/src/main.py`.
+
+## Docs
+- [README.md](README.md): primitive table, the sandbox containment rule, module layout, run/test instructions, §13.10.4 state diagram, full simplifications-vs-TypeScript rationale
+- [docs/PRODUCT.md](docs/PRODUCT.md): PRD/SPEC/user stories/architecture
+- [.env.example](.env.example): `AGENT_HOME`, `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL`, `TELEGRAM_BOT_TOKEN`, `PAIRING_FILE`, `BUDGET_MAX_*` (all optional)
+
+## Source
+- [src/agent_types.py](src/agent_types.py): `ChannelMessage`, `Span`, `Usage`, `AgentOk` | `AgentFailure` (renamed from `types.ts` to avoid shadowing stdlib `types`)
+- [src/budget.py](src/budget.py): token / iteration / wall-clock caps, injectable clock
+- [src/telemetry.py](src/telemetry.py): OTel-shaped JSON span emitter (stderr)
+- [src/pairing.py](src/pairing.py): DM-pairing allowlist over a JSON file
+- [src/fs_mcp.py](src/fs_mcp.py): the sandboxed filesystem MCP server + `resolve_in_sandbox()` (this port's own, not npm's)
+- [src/fs_client.py](src/fs_client.py): MCP stdio client that spawns it; `FileReader` protocol
+- [src/llm.py](src/llm.py): the Anthropic seam — `AnthropicLlm`, `OfflineLlm`, `make_llm()`
+- [src/orchestrator.py](src/orchestrator.py): `run(msg, deps)` — pairing -> llm -> tool -> llm, under budget
+- [src/channel_cli.py](src/channel_cli.py) / [src/channel_telegram.py](src/channel_telegram.py): the two channel adapters
+- [src/pair_cli.py](src/pair_cli.py): operator CLI — list / approve / approve-code / revoke
+- [src/main.py](src/main.py): entry point — read config, wire, start channels
+
+## Tests
+- [tests/](tests/): orchestrator (acceptance a-e), sandbox containment (traversal + symlink escapes), fs_mcp (real server subprocess), budget, pairing, llm seam, channels
+- [tests/live/test_smoke.py](tests/live/test_smoke.py): `@pytest.mark.live` — real model + real MCP server
+
+Run offline (default, no keys): `echo "what's in notes.md?" | uv run python examples/ch13-advanced-agentic/personal-agent/src/main.py`
+Run tests: `uv run pytest examples/ch13-advanced-agentic/personal-agent/tests -q`
+Run live tests: `ANTHROPIC_API_KEY=... uv run pytest -m live examples/ch13-advanced-agentic/personal-agent/tests/live -q`
+
+## Environment
+- `AGENT_HOME` — the sandbox root the MCP server may read (default: this example's `agent-home/`)
+- `ANTHROPIC_API_KEY` — unset means a deterministic scripted trace (default); set enables real vision + tool-use calls
+- `ANTHROPIC_MODEL` — model id (default `claude-haiku-4-5`)
+- `TELEGRAM_BOT_TOKEN` — unset means CLI-only (default); requires `uv sync --extra telegram`
+- `PAIRING_FILE` — where the allowlist lives (default: this example's `pairing.json`)
+- `BUDGET_MAX_TOKENS` / `BUDGET_MAX_ITERATIONS` / `BUDGET_MAX_WALLCLOCK_MS` — per-run caps (defaults 50000 / 6 / 30000)
+
+Every example in this repo runs keyless with a deterministic offline fallback; a live call that raises degrades to the same offline output rather than crashing.
+
+## Original
+TypeScript original: `agentic-ai-architectures/examples/ch13-advanced-agentic/personal-agent/llms.txt` (Bun + Anthropic SDK + MCP filesystem + grammY; the Python port replaces the npm `@modelcontextprotocol/server-filesystem` client wrapper with its own filesystem MCP server implementation).
+
+## Note
+Examples in this repo are import-isolated: each example's `src/` is put on `sys.path` by its own `tests/conftest.py`, and top-level module names (`llm.py`, `main.py`, …) repeat across examples — always run pytest one example directory at a time, never the whole repo at once.

@@ -1,0 +1,36 @@
+# patterns-sampler (Python)
+
+> A minimal, zero-framework runnable sampler of the eight core agentic patterns from Chapter 3: Five-Step Loop, Reflection, Tool Use & ACI, Planning-as-DAG, Supervisor team, Evaluator-Optimizer, Dynamic Routing, and Handoff/Swarm. Each is one small module that runs a fixed scenario and prints a numbered trace.
+
+Chapter 3 (§3.2-3.4) companion example for *Agentic AI Architectures: Multi-Agent System Patterns with TypeScript* (Besleaga, Wiley) — Python replica. Stack: `openai` SDK against OpenRouter + `pydantic`, with a deterministic offline `MockLlm` so nothing needs an API key to run or test — zero new dependencies beyond the repo root. Run every demo with `uv run python examples/ch03-agentic-patterns/patterns-sampler/src/main.py`, or one with `... src/main.py 06`.
+
+## Docs
+- [README.md](README.md): pattern -> file -> scenario table, run/test instructions, design notes, prior art
+- [docs/PRODUCT.md](docs/PRODUCT.md): unified PRD/SPEC/user stories/architecture, with context/components/runtime diagrams in `docs/`
+- [.env.example](.env.example): `OPENROUTER_API_KEY` + the three model-tier vars (offline defaults noted)
+
+## Source
+- [src/llm.py](src/llm.py): the `Llm` seam — `OpenRouterLlm`, deterministic `MockLlm`, `make_llm()`, and the pydantic JSON-in-text boundary (`parse_json`)
+- [src/trace.py](src/trace.py): numbered aligned trace printer
+- [src/main.py](src/main.py): runs demos 01->08 in order, or a single one by number
+- [src/patterns/](src/patterns/): the eight pattern demos (`p01_five_step_loop.py` … `p08_handoff_swarm.py`), each exporting a `run()` + its mock script + pure helpers
+
+## Tests
+- [tests/](tests/): offline deterministic suites — `test_llm.py` (seam: MockLlm ordering + drain-raise, `make_llm` selection, pydantic boundary), `test_patterns.py` (one load-bearing invariant per pattern)
+- [tests/live/test_smoke.py](tests/live/test_smoke.py): `@pytest.mark.live` — one live call per pattern, shape assertions only
+
+Run offline (default, no key): `uv run python examples/ch03-agentic-patterns/patterns-sampler/src/main.py`
+Run tests: `uv run pytest examples/ch03-agentic-patterns/patterns-sampler/tests -q`
+Run live tests: `OPENROUTER_API_KEY=... uv run pytest -m live examples/ch03-agentic-patterns/patterns-sampler/tests/live -q`
+
+## Environment
+- `OPENROUTER_API_KEY` — unset means every demo runs against the scripted `MockLlm` (default); set switches to real OpenRouter calls
+- `OPENROUTER_MODEL` / `OPENROUTER_MODEL_SMALL` / `OPENROUTER_MODEL_FRONTIER` — override the three model tiers
+
+Every example in this repo runs keyless with a deterministic offline fallback; live mode needs the key above.
+
+## Original
+TypeScript original: `agentic-ai-architectures/examples/ch03-agentic-patterns/patterns-sampler/llms.txt` (Bun + `openai` SDK against OpenRouter — same eight patterns, same scenarios, same offline `MockLlm` design; pattern 08 Handoff/Swarm was ported from the TS behavioural spec and diverges in three small, documented ways — see the README).
+
+## Note
+Examples in this repo are import-isolated: each example's `src/` is put on `sys.path` by its own `tests/conftest.py`, and top-level module names (`llm.py`, `trace.py`, …) repeat across examples — always run pytest one example directory at a time, never the whole repo at once.

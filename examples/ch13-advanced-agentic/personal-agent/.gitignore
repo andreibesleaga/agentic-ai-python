@@ -1,0 +1,5 @@
+# Written at run time by pairing.py / pair_cli.py.
+pairing.json
+
+# A place to drop files the agent may read without committing them.
+agent-home/private/

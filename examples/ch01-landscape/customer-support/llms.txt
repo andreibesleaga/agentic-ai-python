@@ -1,0 +1,38 @@
+# Customer Support Resolution System (Python)
+
+> A supervisor agent triages a customer message and routes it to one of three specialist workers (billing, technical, triage/FAQ); tools decide the facts and the eligibility rule, the model only phrases the reply. Chapter 1's supervisor pattern, deliberately stripped of everything else in frame.
+
+Chapter 1 companion example for *Agentic AI Architectures: Multi-Agent System Patterns with TypeScript* (Besleaga, Wiley) — Python replica. Stack: `openai` SDK pointed at OpenRouter (no new dependency beyond the repo root). This port is a flat six-module CLI (~480 lines), a deliberate redesign of the TypeScript original's 7.1k-LOC pnpm/Turborepo monorepo (Next.js, CopilotKit, LangGraph.js, MCP-over-SQLite) — see the README's "Simplifications" section for what was dropped and why. Run with `uv run python examples/ch01-landscape/customer-support/src/main.py`.
+
+## Docs
+- [README.md](README.md): what it demonstrates, module layout, run/test instructions, full simplifications-vs-TypeScript rationale
+- [docs/PRODUCT.md](docs/PRODUCT.md): product & design summary
+- [.env.example](.env.example): `OPENROUTER_API_KEY` + `OPENROUTER_MODEL` (offline defaults noted)
+
+## Source
+- [src/routing.py](src/routing.py): `Domain`, `RouteDecision`, the keyword routing table, the triage system prompt
+- [src/orders.py](src/orders.py): the order fixture dict + `lookup_orders` / `check_refund_eligibility` tools
+- [src/workers.py](src/workers.py): the three specialists (billing, technical, triage) and their templated replies
+- [src/supervisor.py](src/supervisor.py): `Supervisor` — classifier + dispatch table — and `Transcript`
+- [src/llm.py](src/llm.py): the OpenRouter seam — `OpenRouterLlm` (live) | `OfflineLlm`, `make_llm()`
+- [src/main.py](src/main.py): thin CLI — parse argv/stdin, wire, print
+
+## Tests
+- [tests/](tests/): 103 offline deterministic tests — routing table, tools, workers, supervisor, llm seam, CLI wiring
+- [tests/live/test_smoke.py](tests/live/test_smoke.py): `@pytest.mark.live` — real OpenRouter calls, excluded by default
+
+Run offline (default, no key): `uv run python examples/ch01-landscape/customer-support/src/main.py`
+Run tests: `uv run pytest examples/ch01-landscape/customer-support/tests -q`
+Run live tests: `OPENROUTER_API_KEY=... uv run pytest -m live examples/ch01-landscape/customer-support/tests/live -q`
+
+## Environment
+- `OPENROUTER_API_KEY` — unset means keyword router + templated replies (default); set flips supervisor classification and worker phrasing live
+- `OPENROUTER_MODEL` — overrides the model id (default `openrouter/auto`)
+
+Every example in this repo runs keyless with a deterministic offline fallback; live mode needs the key above, and a failing live call degrades back to the same offline path rather than crashing.
+
+## Original
+TypeScript original: `agentic-ai-architectures/examples/ch01-landscape/customer-support/llms.txt` (a very different implementation — pnpm/Turborepo monorepo with Next.js, CopilotKit, LangGraph.js and an MCP server; the Python port keeps only the supervisor/worker topology).
+
+## Note
+Examples in this repo are import-isolated: each example's `src/` is put on `sys.path` by its own `tests/conftest.py`, and top-level module names (`llm.py`, `main.py`, …) repeat across examples — always run pytest one example directory at a time, never the whole repo at once.

@@ -1,0 +1,38 @@
+# Multi-Agent ETL (Python)
+
+> A four-agent ETL pipeline (PDF extractor, spreadsheet analyst, normalizer, compliance auditor) moving work items across a Kanban board, with a Human-in-the-Loop gate before the ERP load. Python has no KaibanJS equivalent, so this port ships a purpose-built ~150-line Kanban framework (`src/kanban.py`) — that framework is itself the teaching artifact.
+
+Chapter 8 (§8.6-8.7) companion example for *Agentic AI Architectures: Multi-Agent System Patterns with TypeScript* (Besleaga, Wiley) — Python replica. Stack: `openai` (all four agents; no Anthropic branch, matching the TS original) — already a repo-root dependency, no new dependency. Sequential, synchronous execution (no scheduler, no concurrency). Run with `uv run python examples/ch08-kanban-pattern/multi-agent-etl/src/main.py`.
+
+## Docs
+- [README.md](README.md): what it demonstrates, honest note on offline-mode limits, module layout, run/test instructions, full simplifications-vs-TypeScript rationale
+- [docs/PRODUCT.md](docs/PRODUCT.md): PRD/SPEC/user stories/architecture
+- [.env.example](.env.example): `OPENAI_API_KEY` (or `VITE_OPENAI_API_KEY`) + `OPENAI_MODEL_EXTRACTION` / `OPENAI_MODEL_REASONING`
+
+## Source
+- [src/kanban.py](src/kanban.py): the framework — `TaskStatus`, `WorkflowStatus`, `Tool`, `Agent`, `Task`, `Team`; pure core, no I/O
+- [src/llm.py](src/llm.py): the LLM seam — `OpenAiLlm` (live) | `FixtureLlm` (deterministic regex-parsing fake) | `make_llm()`
+- [src/tools.py](src/tools.py): the two data sources as plain tool functions over `samples/`
+- [src/pipeline.py](src/pipeline.py): the ETL demo — 4 agents, 4 tasks, 1 team, the HITL auto-approval
+- [src/main.py](src/main.py): thin entry point — read env, build, run, print the board, choose the exit code
+
+## Tests
+- [tests/](tests/): offline deterministic tests — `test_kanban.py` (framework state machine, no LLM), `test_etl.py` (end-to-end run + reconciliation + empty-payload exit path)
+- [tests/live/test_smoke.py](tests/live/test_smoke.py): `@pytest.mark.live` — one real run, excluded by default
+
+Run offline (default, no key): `uv run python examples/ch08-kanban-pattern/multi-agent-etl/src/main.py`
+Run tests: `uv run pytest examples/ch08-kanban-pattern/multi-agent-etl/tests -q`
+Run live tests: `OPENAI_API_KEY=... uv run pytest -m live examples/ch08-kanban-pattern/multi-agent-etl/tests/live -q`
+
+## Environment
+- `OPENAI_API_KEY` (or `VITE_OPENAI_API_KEY`) — unset means all four agents answer via the deterministic `FixtureLlm` (default); a failing live call falls back to the same fixture answer for that task
+- `OPENAI_MODEL_EXTRACTION` — model for Extraction Alpha/Beta (default `gpt-4o-mini`)
+- `OPENAI_MODEL_REASONING` — model for Transform Delta / QA Gamma (default `gpt-4o`)
+
+Every example in this repo runs keyless with a deterministic offline fallback; the offline fake demonstrates Kanban board mechanics, not LLM extraction quality.
+
+## Original
+TypeScript original: `agentic-ai-architectures/examples/ch08-kanban-pattern/multi-agent-etl/llms.txt` (KaibanJS, two entry points including a hosted-playground variant; the Python port has one CLI entry point and its own from-scratch Kanban framework instead of the library).
+
+## Note
+Examples in this repo are import-isolated: each example's `src/` is put on `sys.path` by its own `tests/conftest.py`, and top-level module names (`llm.py`, `main.py`, …) repeat across examples — always run pytest one example directory at a time, never the whole repo at once.

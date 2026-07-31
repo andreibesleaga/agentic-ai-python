@@ -1,0 +1,61 @@
+{
+  "VisionOutput": {
+    "currentMaterials": [
+      "PVC blister film",
+      "Aluminium lidding foil",
+      "Printed paperboard carton"
+    ],
+    "chemicalConstraints": [
+      "Absolute moisture barrier required",
+      "Store below 25C",
+      "Light-protective secondary packaging"
+    ]
+  },
+  "EsgOutput": {
+    "proposedAlternatives": [
+      {
+        "material": "Molded Pulp",
+        "reasoning": "Fully compostable and made from post-consumer fibre; lowest embodied carbon of the three.",
+        "sustainabilityScore": 9
+      },
+      {
+        "material": "Mono-material PP blister",
+        "reasoning": "Single polymer stream is mechanically recyclable end-to-end, unlike the PVC/aluminium laminate.",
+        "sustainabilityScore": 7
+      },
+      {
+        "material": "Alu-Alu cold-form laminate",
+        "reasoning": "Aluminium recycles indefinitely and removes PVC from the stream, at a higher forming-energy cost.",
+        "sustainabilityScore": 6
+      }
+    ]
+  },
+  "FinalReport": {
+    "originalState": {
+      "currentMaterials": [
+        "PVC blister film",
+        "Aluminium lidding foil",
+        "Printed paperboard carton"
+      ],
+      "chemicalConstraints": [
+        "Absolute moisture barrier required",
+        "Store below 25C",
+        "Light-protective secondary packaging"
+      ]
+    },
+    "rejectedProposals": [
+      {
+        "material": "Molded Pulp",
+        "rejectionReason": "Fibre-based packaging is hygroscopic and cannot provide the absolute moisture barrier the drug specification demands."
+      },
+      {
+        "material": "Mono-material PP blister",
+        "rejectionReason": "Polypropylene water-vapour transmission is an order of magnitude above the limit for a moisture-sensitive API."
+      }
+    ],
+    "approvedRedesign": {
+      "material": "Alu-Alu cold-form laminate",
+      "justification": "Maintains an absolute moisture and light barrier while eliminating PVC from the waste stream; aluminium is infinitely recyclable."
+    }
+  }
+}

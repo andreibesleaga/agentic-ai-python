@@ -1,0 +1,77 @@
+# Known differences from the TypeScript original
+
+This repository is an **experimental Python replica** of
+[`agentic-ai-architectures`](https://github.com/andreibesleaga/agentic-ai-architectures), the
+print-locked companion code for *Agentic AI Architectures: Multi-Agent System Patterns with
+TypeScript* (Wiley, 2026). The book's code is TypeScript; **that** repo is the print reference, not
+this one.
+
+Every example here ships its own *Simplifications vs the TypeScript version* section — read that
+first for per-example detail. This file records the differences that apply repo-wide, plus the ones
+big enough to be worth knowing before you compare a Python file to its TypeScript sibling.
+
+## Repo-wide differences
+
+- **Keyless-offline is mandatory here.** Every example runs its full suite *and* its CLI entry point
+  with no API keys set: each LLM touchpoint falls back to deterministic output when no key is
+  present, and to the *same* output when a key is present but the call fails. Several TypeScript
+  examples simply exit with an error when a key is missing. Where that changed an exit code it is
+  noted in the example's README (most visibly Chapter 17, which exits 0 offline rather than 1).
+- **Dependencies are lower bounds, not exact pins.** The TypeScript repo pins exact versions so the
+  printed listings stay reproducible. This replica is not print-referenced, so `pyproject.toml`
+  declares `>=` floors and `uv.lock` pins the verified resolution — reproducible today, and
+  `uv lock --upgrade` moves it forward with CI as the safety net.
+- **Frontends are not ported.** No Next.js, React or CopilotKit anywhere. Chapter 1's
+  `customer-support` becomes a supervisor-pattern CLI and Chapter 1's `enterprise-risk-auditor`
+  becomes a sequential CLI pipeline; both keep the agent logic and drop the delivery stack.
+- **One pytest process per example.** Examples are import-isolated, so top-level module names
+  (`llm.py`, `trace.py`, …) repeat across them and collide in a single process. Run each example's
+  suite on its own; CI loops accordingly.
+- **A module named `types.py` is impossible.** Each example puts its own `src/` on `sys.path`, and
+  the stdlib `types` module is already imported before user code runs, so `from types import X`
+  would silently resolve to the standard library. Ports that needed one use a qualified name:
+  `a2a_types.py`, `agent_types.py`, `ingestion_types.py`, `state.py`.
+- **Test counts are higher than the TypeScript originals.** Every TypeScript case is ported; the
+  surplus covers the offline-fallback machinery and the injected seams that make it testable
+  (e.g. Chapter 15: 121 tests vs 84; Chapter 17: 167 vs 85).
+
+## Libraries with no Python equivalent
+
+| TypeScript | Python | Consequence |
+|---|---|---|
+| KaibanJS (Chapter 8) | none | The kanban framework is re-implemented from scratch (~150 lines): same statuses, same `{taskResult:taskN}` interpolation, same BLOCKED → validate → resume cycle. The offline fake demonstrates **board mechanics, not extraction quality** — the README says so explicitly. |
+| LangGraph.js (Chapter 17) | `langgraph` | Strong parity. `Send` fan-out and fan-in are faithful; the state schema is kept minimal (list-append reducers only) because `Send` semantics differ slightly between the two. |
+| Vercel AI SDK `generateObject` / `embed` | `openai` + `pydantic` | JSON-schema response format plus validation at the boundary. |
+| `bun:sqlite` / `better-sqlite3` | stdlib `sqlite3` | No behavioural difference for these examples. |
+| `sharp` | `Pillow` | Chapter 17 image resize/encode. |
+| `grammy` (Telegram) | `python-telegram-bot` | Optional extra; unset `TELEGRAM_BOT_TOKEN` and Chapter 13 runs CLI-only. |
+
+## Verified equivalences
+
+Where a port could be checked against the original directly, it was:
+
+- **Chapter 11 (A2A)** — the Python vendor was driven by the *TypeScript* concierge and the
+  TypeScript vendor by the *Python* concierge; both full round trips. Agent-card JSON and SSE stream
+  bodies are **byte-identical** (port and task UUID normalised), as is the 401 path. Byte-identity
+  comes from serialising with `separators=(",", ":")` to match `JSON.stringify`.
+- **Chapter 15** — `policies.yml` and the test fixtures are `diff`-identical to the TypeScript
+  files; the audit JSON is byte-compatible with the TypeScript writer, key order and
+  `undefined`-omission included.
+- **Chapter 17** — the disclaimer text, both prompt builders and both Markdown report templates are
+  byte-identical to the TypeScript.
+- **Chapters 6 & 7** — the vendored buffer copies are verified byte-identical with `cmp`.
+
+## Deliberate divergences worth flagging
+
+- **Chapter 14** keeps the TypeScript's two-SDK split (`anthropic` for the verifier, `openai` for
+  the loop). That is not redundancy: running the verifier on a different SDK *and* model family is
+  what makes the chapter's Byzantine-fault argument.
+- **Chapter 15** treats `AGENT_TLS_TERMINATED=false` as false. The TypeScript uses
+  `z.coerce.boolean()`, which reads the string `"false"` as `true` — wrong for a security-posture
+  flag, so the port does not reproduce it.
+- **Chapter 17** offline output is deliberately **non-clinical**: it names no modality, offers no
+  diagnosis, claims no confidence, and states in every section that no model was called. The
+  zero-argument demo mode is always offline even when a key is present, so a bare `main.py` cannot
+  spend money or emit model-generated medical text.
+- **Chapter 16**'s `LocalSandbox` is **intentionally unhardened**, exactly as in the TypeScript
+  original — it is a teaching example of what not to ship. Do not copy it into anything real.

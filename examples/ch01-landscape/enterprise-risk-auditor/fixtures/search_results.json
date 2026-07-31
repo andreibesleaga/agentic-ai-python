@@ -1,0 +1,15 @@
+{
+  "acme.com": [
+    "Acme Corp confirmed a data breach in an incident report filed with regulators: an exposed backup bucket leaked customer contact records over a six-week window.",
+    "Security researchers report that credentials stolen in the Acme Corp leak were later reused in credential-stuffing attempts against downstream SaaS accounts.",
+    "Acme Corp says remediation is complete and that affected customers were notified, but has not published a post-incident review."
+  ],
+  "northwind-secure.example": [
+    "No recent data breaches found for this vendor in public reporting or regulatory filings.",
+    "Northwind Secure publishes quarterly transparency reports; the latest lists no reportable security incidents."
+  ],
+  "default": [
+    "No recent data breaches found for this vendor.",
+    "No credible reports of data leaks or security incidents were returned for this domain."
+  ]
+}
