@@ -16,13 +16,15 @@ Privacy default per §14.2.3: prompt / response bodies are NOT captured. The
 agent only ever sets metadata attributes (model id, token counts, goal length)
 — never message content.
 
-**Why the import is guarded.** `opentelemetry-sdk` is not (yet) a dependency of
-this repo, and the repo's keyless-green rule says the example and its whole test
-suite must run with nothing but the root dependencies installed. So the import
-sits behind a `try/except ImportError` and degrades to a tiny no-op tracer that
-implements the same four-method span surface. Install
-`opentelemetry-sdk` (plus `opentelemetry-exporter-otlp-proto-http` for the OTLP
-path) and the real spans light up with no code change.
+**Why the import is guarded.** `opentelemetry-sdk` *is* a declared dependency of
+this repo (see `pyproject.toml`), so in a normal install the real SDK is what
+runs — `OTEL_AVAILABLE` is `True` and these are genuine OTel spans. The guard
+exists for the case where someone vendors this single example out of the repo
+without its dependency set: the import sits behind a `try/except ImportError`
+and degrades to a tiny no-op tracer implementing the same four-method span
+surface, so the example still runs rather than failing at import. The OTLP path
+needs one more package (`opentelemetry-exporter-otlp-proto-http`, the `otlp`
+extra); the console path needs nothing beyond the base dependency.
 """
 
 from __future__ import annotations
