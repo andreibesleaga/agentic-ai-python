@@ -2,7 +2,7 @@
 
 > The simplest observable autonomous agent (§14.9): a ReAct-shaped loop with three hard guardrails (token/iteration/wall-clock), a circuit breaker that degrades to a cheaper model at 75% of the token budget, and a Verifier Agent — deliberately a different SDK and model family — gating the final answer. Every level emits an OTel span with GenAI semantic-convention attributes.
 
-Chapter 14 (§14.9) companion example for *Agentic AI Architectures: Multi-Agent System Patterns with TypeScript* (Besleaga, Wiley) — Python replica. Stack: `openai` (ReAct loop, via OpenRouter) + `anthropic` (verifier, via OpenRouter's Anthropic-shaped surface) + `pydantic` — all root dependencies — plus `opentelemetry-sdk`, optional at import time: the example and its whole test suite run without it, and the real trace tree lights up the moment it is installed. Run with `uv run python examples/ch14-observability-testing-economics/observable-agent/src/main.py`.
+Chapter 14 (§14.9) companion example for *Agentic AI Architectures: Multi-Agent System Patterns with TypeScript* (Besleaga, Wiley) — Python replica. Stack: `openai` (ReAct loop, via OpenRouter) + `anthropic` (verifier, via OpenRouter's Anthropic-shaped surface) + `pydantic` — all root dependencies — plus `opentelemetry-sdk`, also a root dependency, so a normal install emits real OTel spans (the import is guarded only so the example still runs if lifted out of this repo without its dependencies). Run with `uv run python examples/ch14-observability-testing-economics/observable-agent/src/main.py`.
 
 ## Docs
 - [README.md](README.md): guardrail table, span hierarchy diagram, module layout, backend wiring table (Jaeger/Phoenix/Langfuse/Helicone/Datadog), full simplifications-vs-TypeScript rationale

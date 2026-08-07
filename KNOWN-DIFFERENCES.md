@@ -35,11 +35,16 @@ big enough to be worth knowing before you compare a Python file to its TypeScrip
   surplus covers the offline-fallback machinery and the injected seams that make it testable
   (e.g. Chapter 15: 121 tests vs 84; Chapter 17: 167 vs 85).
 
+- **Chapter 2's example has no upstream original.** In the TypeScript repo `ch02-environment` is a
+  monorepo / devcontainer setup, not a runnable example. This replica invented a runnable
+  `agent-console` CLI for it — a chapter about your environment is better taught by a probe you can
+  run than by a directory layout you read. It is a port with no original, not a port that drifted.
+
 ## Libraries with no Python equivalent
 
 | TypeScript | Python | Consequence |
 |---|---|---|
-| KaibanJS (Chapter 8) | none | The kanban framework is re-implemented from scratch (~150 lines): same statuses, same `{taskResult:taskN}` interpolation, same BLOCKED → validate → resume cycle. The offline fake demonstrates **board mechanics, not extraction quality** — the README says so explicitly. |
+| KaibanJS (Chapter 8) | none | The kanban framework is re-implemented from scratch (~270 lines): same statuses, same `{taskResult:taskN}` interpolation, same BLOCKED → validate → resume cycle. The offline fake demonstrates **board mechanics, not extraction quality** — the README says so explicitly. |
 | LangGraph.js (Chapter 17) | `langgraph` | Strong parity. `Send` fan-out and fan-in are faithful; the state schema is kept minimal (list-append reducers only) because `Send` semantics differ slightly between the two. |
 | Vercel AI SDK `generateObject` / `embed` | `openai` + `pydantic` | JSON-schema response format plus validation at the boundary. |
 | `bun:sqlite` / `better-sqlite3` | stdlib `sqlite3` | No behavioural difference for these examples. |
@@ -75,3 +80,8 @@ Where a port could be checked against the original directly, it was:
   spend money or emit model-generated medical text.
 - **Chapter 16**'s `LocalSandbox` is **intentionally unhardened**, exactly as in the TypeScript
   original — it is a teaching example of what not to ship. Do not copy it into anything real.
+
+---
+
+A full three-way comparison of all 18 examples across TypeScript, Python and PHP — with every
+difference classified as intentional-and-documented or not — lives in `BOOK/PARITY-MATRIX.md`.

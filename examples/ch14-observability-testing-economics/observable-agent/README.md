@@ -6,8 +6,9 @@ Python replica of the TypeScript original at
 
 Stack: **openai** (the ReAct loop, pointed at OpenRouter) + **anthropic** (the verifier, pointed at
 OpenRouter's Anthropic-shaped surface) + **pydantic** — all three already root deps —
-plus **opentelemetry-sdk**, which is *optional at import time*: the example and its whole test
-suite run without it, and the real trace tree lights up the moment it is installed.
+plus **opentelemetry-sdk** — also a root dep, so a normal install traces for real. The import is
+still guarded, so the example keeps working if it is vendored out of this repo without its
+dependency set.
 
 ## Product design
 
@@ -118,13 +119,10 @@ uv run python examples/ch14-observability-testing-economics/observable-agent/src
   "List three primes under 20. End with FINAL: <list>."
 ```
 
-Without `opentelemetry-sdk` installed the run prints a one-line notice and the spans are no-ops.
-Install it and the same command prints the full trace tree ahead of the result:
-
-```bash
-uv run --with opentelemetry-sdk \
-  python examples/ch14-observability-testing-economics/observable-agent/src/main.py
-```
+That prints the full trace tree ahead of the result, because `opentelemetry-sdk` is a root
+dependency and a normal `uv sync` installs it. If the example is ever lifted out of this repo
+*without* its dependencies, the guarded import degrades to no-op spans and the run prints a
+one-line notice instead — the agent logic is identical either way.
 
 Exit code mirrors the TypeScript original: `0` when the `Result` is ok, `1` when a guardrail tripped
 or the verifier rejected, `99` on an unexpected error.
@@ -198,11 +196,11 @@ reject / multi-iteration paths, and the three arms of the offline-fallback invar
   to add. Consequence: `src/instrument.py` is plain `opentelemetry-sdk` setup
   (`TracerProvider` + `SimpleSpanProcessor` + `ConsoleSpanExporter`), and the "no cloud dependency
   by default" property the TypeScript version buys with three Traceloop flags is free here.
-- **`opentelemetry-sdk` is optional at import time.** It is not currently a root dependency of this
-  repo, and the keyless-green rule says the example must run on the root deps alone — so the import
-  sits behind a `try/except ImportError` with a no-op tracer fallback that implements the same span
-  surface. Nothing about the agent logic changes between the two paths. Once `opentelemetry-sdk`
-  lands in `pyproject.toml`, the guard can stay (it costs nothing) or go.
+- **The `opentelemetry-sdk` import is guarded, but the real SDK is what runs.** It *is* a root
+  dependency (see `pyproject.toml`), so in any normal install these are genuine OTel spans. The
+  `try/except ImportError` with a no-op fallback exists for the case where someone vendors this one
+  example out of the repo without its dependency set — the example still runs rather than failing at
+  import. Nothing about the agent logic changes between the two paths.
 - **`SimpleSpanProcessor`, not `BatchSpanProcessor`** — the TypeScript version passes Traceloop
   `disableBatch: true` for the same reason: a teaching demo should flush its spans while you are
   still looking at the terminal.
