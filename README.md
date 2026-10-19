@@ -2,8 +2,9 @@
 
 > **This repository is the experimental Python translation of
 > [`agentic-ai-architectures`](https://github.com/andreibesleaga/agentic-ai-architectures)**,
-> the companion code for the Wiley book *Agentic AI Architectures: Multi-Agent System Patterns
-> with TypeScript* (2026) by Andrei Besleaga.
+> the companion code for the Wiley book
+> [*Agentic AI Architectures: Multi-Agent System Patterns with TypeScript*](https://agenticaiarchitectures.com)
+> (2026) by Andrei Besleaga.
 >
 > The printed book's code is TypeScript; this repo re-implements the same patterns and examples in
 > Python so the concepts can be studied and reused outside the TS/JS ecosystem. It is **not**
