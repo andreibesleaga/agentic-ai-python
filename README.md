@@ -123,8 +123,16 @@ exact pins: readers should get current, maintained SDKs. `uv.lock` pins the exac
 verified against, so a clone reproduces today's build, while `uv lock --upgrade` moves the repo
 forward and CI proves it still passes.
 
-_Last full verification: 2026-07-31 — **942 tests pass** across all 18 example suites with **no API
-keys set** (one pytest process per example), `uv run ruff check .` is clean repo-wide, and
+`uv.lock` is the reproducible surface of this repo: `uv sync --frozen --all-extras --dev` is the
+supported install and gives you exactly the dependency set the counts below were verified against
+(CI installs with `--locked`, which additionally fails if the lockfile has drifted from
+`pyproject.toml`). `uv lock --upgrade` is a maintainer operation, not something a reader needs to
+run. `main` is frozen to the book, like the TypeScript repo; later fixes land on the `updates`
+branch.
+
+_Last full verification: 2026-10-21, after a full `uv lock --upgrade`, on Python 3.11 and 3.14 —
+**942 tests pass** across all 18 example suites with **no API keys set** (one pytest process per
+example), `uv run ruff check .` is clean repo-wide, and
 `./scripts/smoke.sh` runs all 18 CLI entry points to exit 0 with every provider key explicitly
 unset. Live suites (`-m live`) are excluded from that count and from CI; they are run locally
 against real keys._
