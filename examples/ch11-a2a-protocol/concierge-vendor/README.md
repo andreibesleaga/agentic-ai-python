@@ -1,6 +1,6 @@
 # Concierge Vendor
 
-Chapter 11 — [`Agent-to-Agent (A2A) Protocol`](../../ch11-a2a-protocol/) · Python replica of the
+Chapter 11 — [`Agent2Agent (A2A) Protocol`](../../ch11-a2a-protocol/) · Python replica of the
 TypeScript original at
 [`agentic-ai-architectures/examples/ch11-a2a-protocol/concierge-vendor`](https://github.com/andreibesleaga/agentic-ai-architectures/tree/main/examples/ch11-a2a-protocol/concierge-vendor).
 
