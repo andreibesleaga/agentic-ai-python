@@ -17,7 +17,7 @@ Chapter 4 companion example for *Agentic AI Architectures: Multi-Agent System Pa
 - [src/main.py](src/main.py): CLI entry point
 
 ## Tests
-- [tests/](tests/): 60 offline deterministic tests — tools, checkpoint, loop (scripted fake client), llm seam
+- [tests/](tests/): 62 offline deterministic tests — tools, checkpoint, loop (scripted fake client), llm seam
 - [tests/live/test_smoke.py](tests/live/test_smoke.py): `@pytest.mark.live` — real Anthropic calls, excluded by default
 
 Run offline (default, no key): `uv run python examples/ch04-agentic-shift/research-loop/src/main.py`
