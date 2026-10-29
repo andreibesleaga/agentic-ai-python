@@ -212,7 +212,7 @@ Every arrow is one `telemetry.span(name, attrs, fn)` call in `src/orchestrator.p
 - **Clocks are injected.** `Budget` and `Telemetry` take a clock parameter (`monotonic_ms` in
   production, a fake in tests) instead of calling `Date.now()`. No test asserts on wall time
   and none sleeps.
-- **No `llms.txt`, no diagram PNGs.** The TypeScript example ships both; `docs/PRODUCT.md`
+- **No diagram PNGs.** The TypeScript example ships them; `docs/PRODUCT.md`
   here describes the same three views in text.
 - **Out of scope, as in the original.** OmniParser screen parsing (§13.5.2), Computer Use,
   NVIDIA OpenShell sandboxes, evolutionary swarms, AP2 wallet — the §13.10.1 PRD excludes

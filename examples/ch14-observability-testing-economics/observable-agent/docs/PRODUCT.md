@@ -40,7 +40,7 @@ Runs on Python against OpenRouter: the loop through the `openai` SDK (`base_url=
 - Python 3.11+ (clean on 3.12 / 3.13 / 3.14); uv-managed; tests via `pytest`.
 - **Keyless-green:** the offline suite passes with no API key, no network, no Docker.
 - **Deterministic:** no wall-clock, no randomness in logic or assertions. `run_agent` takes an injectable `now` and defaults to a *monotonic* millisecond clock; the wall-clock guardrail test drives a synthetic one.
-- **Optional-at-import OTel:** `opentelemetry-sdk` is not a root dependency, so `src/instrument.py` guards the import and falls back to a no-op tracer with the same span surface. Installing the package changes behaviour, not code.
+- **Optional-at-import OTel:** `opentelemetry-sdk` is a root dependency, but `src/instrument.py` still guards the import and falls back to a no-op tracer with the same span surface. Installing the package changes behaviour, not code.
 - OTel privacy default: prompt/response capture off (`OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT=false`); this example puts only metadata — model id, token counts, goal *length* — on spans, never message bodies.
 - pydantic for the `Result` contract (zod's role in the TypeScript original).
 
@@ -99,7 +99,7 @@ The full, honest list lives in the README's *Simplifications vs the TypeScript v
 
 ## 8. Summary
 
-This project is the **Python runnable port** of §14.9.1–§14.9.4 — kept faithful on purpose. The extra lines over the manuscript skeleton are types, comments, dependency injection for testability, and boundary error handling. It is the smallest honest answer to "how do I instrument and gate an agent": three spans, three caps, one breaker, one verifier, one typed result, and a test suite that proves each of them fires without spending a cent. Ch15's `compliance-proxy` does this at the *network* layer (sidecar policy); Ch13's `agent-home` ships the stderr-shaped span path that this project upgrades to a real exporter.
+This project is the **Python runnable port** of §14.9.1–§14.9.4 — kept faithful on purpose. The extra lines over the manuscript skeleton are types, comments, dependency injection for testability, and boundary error handling. It is the smallest honest answer to "how do I instrument and gate an agent": three spans, three caps, one breaker, one verifier, one typed result, and a test suite that proves each of them fires without spending a cent. Ch15's `compliance-proxy` does this at the *network* layer (sidecar policy); Ch13's `personal-agent` (its `src/telemetry.py`) ships the stderr-shaped span path that this project upgrades to a real exporter.
 
 ## 9. References
 

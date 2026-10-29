@@ -121,7 +121,7 @@ learn from it.
 
 ## Environment variables
 
-- None. This example has no external dependencies and no LLM/API calls.
+- None. This example reads no environment variable and makes no LLM/API call.
 
 ## License
 

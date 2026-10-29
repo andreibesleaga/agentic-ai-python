@@ -129,7 +129,7 @@ running this example without a key.
   driven by a lookup table, no model construction and no exception on the happy path. The duality
   is the chapter's teaching point, so **both lanes are kept and proven to agree**: a pydantic
   mirror (`AgentTelemetryEventSchema`, in strict mode) sits beside the hand-rolled one, and
-  `test_validation.py` parametrises 13 good/bad fixtures asserting the two accept and reject
+  `test_validation.py` parametrises 14 good/bad fixtures asserting the two accept and reject
   exactly the same events. Net library count still drops by one, which is the documented
   reduction.
 - **`generateObject` → OpenAI JSON-schema `response_format`.** No Vercel AI SDK; `llm.py` calls

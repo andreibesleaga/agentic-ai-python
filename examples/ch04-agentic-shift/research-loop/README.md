@@ -98,7 +98,7 @@ ANTHROPIC_API_KEY=sk-ant-... uv run pytest -m live \
     examples/ch04-agentic-shift/research-loop/tests/live -q
 ```
 
-60 offline tests; the 5 live tests are marked `@pytest.mark.live` and deselected by the repo's
+62 offline tests; the 5 live tests are marked `@pytest.mark.live` and deselected by the repo's
 default marker filter. Every test points `CHECKPOINT_DIR` at pytest's `tmp_path`, so no test ever
 writes into the repo tree.
 
@@ -131,9 +131,10 @@ writes into the repo tree.
   (async only where the TypeScript awaits concurrently). Tests call `asyncio.run(...)` from plain
   sync test functions, so no `pytest-asyncio` mode configuration is needed.
 - **Test-suite shape.** All four TypeScript suites are ported case-for-case: tools 16 → 16,
-  checkpoint 9 → 12 (its `iter` loop became 4 parametrized cases, plus one added on-disk-schema
-  assertion), loop 18 → 20 (added: a `client=` parameter injection case, and a check that the
-  ceiling request drops `tools` and appends the best-effort prompt), integration 5 → 5 live.
+  checkpoint 8 → 14 (its `iter` loop became 4 parametrized cases, plus one added on-disk-schema
+  assertion and two `CheckpointStore.from_env()` cases for `CHECKPOINT_DIR`), loop 18 → 20
+  (added: a `client=` parameter injection case, and a check that the ceiling request drops
+  `tools` and appends the best-effort prompt), integration 5 → 5 live.
   `tests/test_llm.py` (12 cases) is new — it covers the Python-only seam.
 - **The scripted response builders live in `src/llm.py`** (`text_message`, `tool_use_message`,
   `ScriptedAnthropic`) instead of being redefined inside the test file, because the offline client

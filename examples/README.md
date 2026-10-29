@@ -45,9 +45,12 @@ Run recipes are given from the repo root. Each example also has its own `README.
 uv sync --all-extras --dev                                  # one root-level dependency set
 uv run pytest examples/ch04-agentic-shift/research-loop/tests -q   # one example (see note below)
 uv run python examples/ch04-agentic-shift/research-loop/src/main.py
-./scripts/smoke.sh                                          # every entry point, keyless
+./scripts/smoke.sh < /dev/null                              # every entry point, keyless
 uv run pytest examples/<ch>/<example>/tests -m live         # live — needs real keys in a local .env
 ```
+
+The smoke run needs stdin closed (`< /dev/null`) when started from an interactive terminal; see
+the root [README](../README.md#quick-start).
 
 > **Run pytest one example at a time.** A repo-wide `uv run pytest` fails collection: examples are
 > import-isolated, so top-level module names (`llm.py`, `trace.py`, …) repeat across them and clash

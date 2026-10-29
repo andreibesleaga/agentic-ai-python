@@ -91,8 +91,8 @@ machine running it, and never opens a real socket.
   (an Ollama daemon answering on `:11434`) — made explicit and testable here via an injectable
   `probe` callable, always with a short timeout, never failing the run.
 - **`agents/AGENTS.md`** (machine-readable repo conventions for coding agents) has no
-  chapter-specific Python analogue — this repo's root `CLAUDE.md`/equivalent conventions play
-  that role at the whole-repo level instead of per example.
+  chapter-specific Python analogue — the *Conventions* section of this repo's root `README.md`
+  plays that role at the whole-repo level instead of per example.
 
 ## Environment variables
 

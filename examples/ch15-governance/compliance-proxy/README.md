@@ -112,6 +112,7 @@ placeholders are never used to serve real traffic.
 | `CIRCUIT_BREAKER_THRESHOLD` | No | `10` | Failures that trip the breaker |
 | `CIRCUIT_BREAKER_WINDOW_MS` | No | `60000` | Breaker window |
 | `RATE_LIMIT_MAX` / `RATE_LIMIT_WINDOW_MS` | No | `60` / `60000` | Per-agent rate limit |
+| `UPSTREAM_MODEL` | No | `gpt-4o-mini` | Model the live smoke tests request (`tests/live/test_smoke.py`) |
 
 ## Test
 

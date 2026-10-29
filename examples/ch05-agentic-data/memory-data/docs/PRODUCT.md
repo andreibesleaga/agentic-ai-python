@@ -82,7 +82,7 @@ port. Zero new dependencies: `openai` and `pydantic` are already root dependenci
    full-schema overhead for every span.*
    - Given thousands of telemetry events, when `check_telemetry_event` validates them, the happy
      path allocates nothing and raises nothing; and the cheap lane provably accepts and rejects the
-     same events as the pydantic mirror. (`test_validation.py` parity block, 13 fixtures)
+     same events as the pydantic mirror. (`test_validation.py` parity block, 14 fixtures)
 
 4. *As an agent author, I want recency-aware retrieval so that stale memories don't outrank fresh
    ones at the same similarity.*

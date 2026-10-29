@@ -61,12 +61,14 @@ uv run python examples/ch12-mcp-protocol/enterprise-telemetry/src/main.py CUST-9
 ```
 
 `main.py` runs the demo client, which spawns `src/server.py` as a subprocess,
-lists its tools and calls one. Expected output:
+lists its tools and calls one. Expected output (captured with
+`TELEMETRY_FAKE_NOW=2026-01-15T09:30:00Z`, the tests' fixed clock; unset, `lastSeenAt` is the
+current UTC time):
 
 ```
 Discovered tools:
   - fetch_customer_telemetry - Retrieve real-time telemetry and (optionally) billing for a Customer ID.
-    inputSchema: {"properties": {"customerId": {"minLength": 5, "type": "string"}, "includeBilling": {"default": false, "type": "boolean"}}, "required": ["customerId"], "type": "object"}
+    inputSchema: {"properties": {"customerId": {"minLength": 5, "title": "Customerid", "type": "string"}, "includeBilling": {"default": false, "title": "Includebilling", "type": "boolean"}}, "required": ["customerId"], "title": "fetch_customer_telemetryArguments", "type": "object"}
 
 Calling fetch_customer_telemetry(customerId="CUST-12345", includeBilling=true)...
 
@@ -79,7 +81,10 @@ Customer CUST-12345 is on the Enterprise plan with 142 active seats.
   "plan": "Enterprise",
   "activeSeats": 142,
   "lastSeenAt": "2026-01-15T09:30:00Z",
-  "billing": { "mrr": 9800, "currency": "USD" }
+  "billing": {
+    "mrr": 9800,
+    "currency": "USD"
+  }
 }
 ```
 

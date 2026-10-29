@@ -26,7 +26,7 @@ It is excluded from both the Python and PHP replicas.
 - TypeScript original: [`agentic-ai-architectures/examples/ch09-distributed-actor-model`](https://github.com/andreibesleaga/agentic-ai-architectures/tree/main/examples/ch09-distributed-actor-model)
 - For a single-process stepping stone toward the same Fan-Out/Fan-In topology, see
   [`ch17-ethics-alignment-sustainability/AgenticMedicalImagingHelper`](../ch17-ethics-alignment-sustainability/AgenticMedicalImagingHelper/)
-  once implemented — it expresses fan-out/fan-in inside one process with `langgraph`, without a
+  — it expresses fan-out/fan-in inside one process with `langgraph`, without a
   broker or competing-consumer queues.
 
 **Note**: `kaiban-distributed` is licensed GPL-3.0 in the TypeScript repo; review its LICENSE file

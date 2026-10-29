@@ -24,9 +24,9 @@ Every example sits in its own folder under [`examples/`](./examples/), keyed to 
 it accompanies, with the **exact same chapter numbers and example names** as the TypeScript
 original. Theory chapters (3, 10) keep their pattern-dictionary READMEs *and* ship a runnable
 sampler, mirroring the TypeScript repo. Chapter 9 (`kaiban-distributed`, ~28.8k LOC distributed
-actor platform) is excluded — see its README for why. Chapter 17 ships both a theory pointer and
-the runnable `AgenticMedicalImagingHelper` project (kept in its original PascalCase name, matching
-the print-locked TypeScript directory).
+actor platform) is excluded — see its README for why. Chapter 17 ships the runnable
+`AgenticMedicalImagingHelper` project (kept in its original PascalCase name, matching the
+print-locked TypeScript directory).
 
 ## Quick start
 
@@ -34,8 +34,12 @@ the print-locked TypeScript directory).
 uv sync --all-extras --dev                                        # once
 uv run python examples/ch03-agentic-patterns/patterns-sampler/src/main.py   # run any example
 uv run pytest examples/ch03-agentic-patterns/patterns-sampler/tests -q      # test it
-./scripts/smoke.sh                                                # every entry point, keyless
+./scripts/smoke.sh < /dev/null                                    # every entry point, keyless
 ```
+
+Close stdin for the smoke run (`< /dev/null`) when you start it from an interactive terminal:
+the `examples/ch13-advanced-agentic/personal-agent` entry point otherwise waits for terminal
+input until the script's 120-second timeout and is reported as failed. CI is not affected.
 
 Everything runs with **no API keys**. To go live, copy an example's `.env.example` to `.env` in
 that example's directory and fill in real keys (`.env` is gitignored repo-wide).
@@ -49,15 +53,15 @@ that example's directory and fill in real keys (`.env` is gitignored repo-wide).
 | 3  | [`ch03-agentic-patterns`](examples/ch03-agentic-patterns/) | `patterns-sampler` — 8 minimal pattern demos (Five-Step Loop, Reflection, Tool Use, Planning-DAG, Supervisor, Evaluator-Optimizer, Routing, Handoff) | `openai` via OpenRouter + `pydantic` (zero framework, offline-deterministic mock) |
 | 4  | [`ch04-agentic-shift`](examples/ch04-agentic-shift/) | `research-loop` | `anthropic` SDK |
 | 5  | [`ch05-agentic-data`](examples/ch05-agentic-data/) | `memory-data` | `openai` + `pydantic` |
-| 6  | [`ch06-memory-patterns`](examples/ch06-memory-patterns/) | `experience-buffer` | stdlib only (SumTree + JSON persistence) |
-| 7  | [`ch07-reasoning-decision-patterns`](examples/ch07-reasoning-decision-patterns/) | `validation-reasoning-loop` | stdlib + optional OpenRouter (vendors ch06 buffer) |
+| 6  | [`ch06-memory-patterns`](examples/ch06-memory-patterns/) | `experience-buffer` | `pydantic` (SumTree + JSON persistence) |
+| 7  | [`ch07-reasoning-decision-patterns`](examples/ch07-reasoning-decision-patterns/) | `validation-reasoning-loop` | `pydantic` + `httpx` (optional OpenRouter; vendors ch06 buffer) |
 | 8  | [`ch08-kanban-pattern`](examples/ch08-kanban-pattern/) | `multi-agent-etl` | `openai` (from-scratch kanban framework — no KaibanJS equivalent) |
 | 9  | [`ch09-distributed-actor-model`](examples/ch09-distributed-actor-model/) | Excluded (`kaiban-distributed` not ported — see README) | Excluded — see README |
 | 10  | [`ch10-team-archetypes`](examples/ch10-team-archetypes/) | `archetype-arena` — hierarchical vs consensus vs round-robin vs blackboard on one ticket batch, with metrics | `openai` via OpenRouter + `pydantic` (zero framework, offline-deterministic mock) |
 | 11  | [`ch11-a2a-protocol`](examples/ch11-a2a-protocol/) | `concierge-vendor` | Python stdlib only (+ optional OpenRouter) |
 | 12  | [`ch12-mcp-protocol`](examples/ch12-mcp-protocol/) | `enterprise-telemetry` | official `mcp` SDK (FastMCP, stdio) |
 | 13  | [`ch13-advanced-agentic`](examples/ch13-advanced-agentic/) | `personal-agent` | `anthropic` + `mcp` (+ optional `python-telegram-bot`) |
-| 14  | [`ch14-observability-testing-economics`](examples/ch14-observability-testing-economics/) | `observable-agent` | `openai` via OpenRouter + `opentelemetry-sdk` |
+| 14  | [`ch14-observability-testing-economics`](examples/ch14-observability-testing-economics/) | `observable-agent` | `openai` + `anthropic` via OpenRouter + `opentelemetry-sdk` |
 | 15  | [`ch15-governance`](examples/ch15-governance/) | `compliance-proxy` | FastAPI + uvicorn + `pyjwt` + `pyyaml` |
 | 16  | [`ch16-future-scalable-evolving`](examples/ch16-future-scalable-evolving/) | `hybrid-agent` | `openai` via OpenRouter + `mcp` (Streamable HTTP) + `sqlite3` |
 | 17  | [`ch17-ethics-alignment-sustainability`](examples/ch17-ethics-alignment-sustainability/) | `AgenticMedicalImagingHelper` | `langgraph` + `google-genai` + `Pillow` |
@@ -129,6 +133,14 @@ supported install and gives you exactly the dependency set the counts below were
 `pyproject.toml`). `uv lock --upgrade` is a maintainer operation, not something a reader needs to
 run. `main` is frozen to the book, like the TypeScript repo; later fixes land on the `updates`
 branch.
+
+CI (`.github/workflows/ci.yml`) runs on every push and pull request to `main`, every Monday at
+06:30 UTC, and on manual dispatch. The `test` job runs on Python 3.11, 3.12, 3.13 and 3.14:
+`uv sync --locked --all-extras --dev`, `uv run ruff check .`, one pytest process per example (an
+example whose suite collects no tests fails the job), then `./scripts/smoke.sh`. The `audit` job
+exports the locked dependency set, extras and the dev group included (`uv export --frozen`), and
+fails on any known vulnerability (`uvx pip-audit --strict`); because the advisory database changes,
+the weekly run can turn red on an unchanged tree.
 
 _Last full verification: 2026-10-21, after a full `uv lock --upgrade`, on Python 3.11 and 3.14 —
 **942 tests pass** across all 18 example suites with **no API keys set** (one pytest process per

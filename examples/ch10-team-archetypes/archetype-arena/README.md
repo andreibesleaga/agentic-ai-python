@@ -213,7 +213,7 @@ LLM-as-judge quality pass alongside these mechanical metrics.
 | Ch 4 Loop Pattern | Each archetype's per-ticket loop is a Plan-Act-Observe loop wired differently per topology. |
 | Ch 10 §10.2.1 Contractor Paradigm | Hierarchical's supervisor/specialist split is the Contractor Paradigm made runnable. |
 | Ch 11 / Ch 12 A2A / MCP | Out of scope here; these archetypes are the coordination patterns those protocols would carry between agents. |
-| TypeScript original | This project is a line-for-line faithful port; see `docs/PRODUCT.md` §7 for the exact deviations. |
+| TypeScript original | This project is a line-for-line faithful port; see [Simplifications vs the TypeScript version](#simplifications-vs-the-typescript-version) for the exact deviations. |
 
 ## License
 

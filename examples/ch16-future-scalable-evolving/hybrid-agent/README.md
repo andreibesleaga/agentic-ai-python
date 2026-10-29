@@ -252,6 +252,6 @@ run `sys.executable`, never a shell utility that might be missing on the host.
   deterministic plan.
 - **`elapsed: N ms` is dropped from the CLI output.** Wall-clock output makes
   the run non-reproducible; a `mode:` line (`live` / `offline`) took its place.
-- **No `llms.txt`, no `screenshot.png`.** The architecture diagrams
+- **No `screenshot.png`.** The architecture diagrams
   (`context`, `runtime`, `components`) are carried over from the TypeScript
   original unchanged; a Python terminal capture has not been taken.

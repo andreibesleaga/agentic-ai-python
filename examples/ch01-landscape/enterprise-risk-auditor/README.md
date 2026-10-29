@@ -187,7 +187,7 @@ real (against fixtures) in the keyless suite; none of them is stubbed away.
 | Ch 3 §3.3.2 ACI | `src/services/` is the tool boundary in its simplest form — two typed callables. |
 | Ch 10 | Generalises halt-and-resume as the *Hierarchical with Pause Points* archetype. |
 | Ch 15 `compliance-proxy` | The network-layer analogue of this policy gate. |
-| Ch 17 `medical-imaging-helper` | Where a real graph framework (LangGraph) earns its keep. |
+| Ch 17 `AgenticMedicalImagingHelper` | Where a real graph framework (LangGraph) earns its keep. |
 
 ## License
 

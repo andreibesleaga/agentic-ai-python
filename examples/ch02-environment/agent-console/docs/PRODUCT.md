@@ -1,7 +1,7 @@
 # Agent Console (Python) — Product Design
 
-> Companion document for **Chapter 2** of *Agentic AI Architectures: Multi-Agent Systems with
-> TypeScript*, Python replica. Port of the TypeScript original's
+> Companion document for **Chapter 2** of *Agentic AI Architectures: Multi-Agent System Patterns
+> with TypeScript*, Python replica. Port of the TypeScript original's
 > [`docs/PRODUCT.md`](https://github.com/andreibesleaga/agentic-ai-architectures/blob/main/examples/ch02-environment/docs/PRODUCT.md).
 > The product here is a *practitioner environment check* rather than an agent.
 

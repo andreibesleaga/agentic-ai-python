@@ -133,7 +133,7 @@ materials`) plus prompt-fidelity and end-to-end coverage; `tests/test_llm.py` co
 | Ch 3 §3.3.2 ACI | The schemas are the agent-computer interface, in its smallest form. |
 | Ch 5 | Generalises structured output + validation across a whole ingestion pipeline. |
 | Ch 13 `personal-agent` | Multi-modal input grows from one call into a full agent with tools. |
-| Ch 17 `medical-imaging-helper` | The same Gemini vision call, fanned out over a series with LangGraph. |
+| Ch 17 `AgenticMedicalImagingHelper` | The same Gemini vision call, fanned out over a series with LangGraph. |
 
 ## License
 
