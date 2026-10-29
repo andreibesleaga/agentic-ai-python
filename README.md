@@ -130,8 +130,8 @@ supported install and gives you exactly the dependency set the counts below were
 run. `main` is frozen to the book, like the TypeScript repo; later fixes land on the `updates`
 branch.
 
-CI (`.github/workflows/ci.yml`) runs on every push and pull request to `main`, every Monday at
-06:30 UTC, and on manual dispatch. The `test` job runs on Python 3.11, 3.12, 3.13 and 3.14:
+CI (`.github/workflows/ci.yml`) runs on every push and pull request to `main` and `updates`,
+every Monday at 06:30 UTC, and on manual dispatch. The `test` job runs on Python 3.11, 3.12, 3.13 and 3.14:
 `uv sync --locked --all-extras --dev`, `uv run ruff check .`, one pytest process per example (an
 example whose suite collects no tests fails the job), then `./scripts/smoke.sh`. The `audit` job
 exports the locked dependency set, extras and the dev group included (`uv export --frozen`), and

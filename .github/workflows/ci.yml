@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, updates]
   pull_request:
-    branches: [main]
+    branches: [main, updates]
   # Weekly re-run on an unchanged tree: the pip-audit job reads the advisory
   # database at run time, so a frozen lockfile can go red without a commit.
   schedule:
