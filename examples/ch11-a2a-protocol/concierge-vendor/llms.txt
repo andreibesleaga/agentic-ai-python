@@ -1,6 +1,6 @@
 # Concierge + Vendor — A2A v1.0 Pair (Python)
 
-> A minimal Agent-to-Agent (A2A) v1.0 pair — a Vendor server publishing an `inventory_check` skill and a Concierge client that discovers it, sends a typed Message, and consumes the streamed Artifact — reproduced with zero runtime dependencies, on stdlib `http.server` / `urllib.request` alone. Byte-compatible on the wire with the TypeScript companion: Agent Card JSON, SSE frames and 401 bodies are identical between the two implementations.
+> A minimal Agent2Agent (A2A) v1.0 pair — a Vendor server publishing an `inventory_check` skill and a Concierge client that discovers it, sends a typed Message, and consumes the streamed Artifact — reproduced with zero runtime dependencies, on stdlib `http.server` / `urllib.request` alone. Byte-compatible on the wire with the TypeScript companion: Agent Card JSON, SSE frames and 401 bodies are identical between the two implementations.
 
 Chapter 11 (§11.8) companion example for *Agentic AI Architectures: Multi-Agent System Patterns with TypeScript* (Besleaga, Wiley) — Python replica. Stack: Python standard library only — `http.server`, `urllib.request`, `json`, `uuid`, `threading` — zero third-party runtime dependencies on both the offline and live paths. Run with `uv run python examples/ch11-a2a-protocol/concierge-vendor/src/main.py [SKU]`.
 

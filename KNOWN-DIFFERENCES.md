@@ -35,10 +35,13 @@ big enough to be worth knowing before you compare a Python file to its TypeScrip
   surplus covers the offline-fallback machinery and the injected seams that make it testable
   (e.g. Chapter 15: 121 tests vs 84; Chapter 17: 167 vs 85).
 
-- **Chapter 2's example has no upstream original.** In the TypeScript repo `ch02-environment` is a
-  monorepo / devcontainer setup, not a runnable example. This replica invented a runnable
-  `agent-console` CLI for it — a chapter about your environment is better taught by a probe you can
-  run than by a directory layout you read. It is a port with no original, not a port that drifted.
+- **Chapter 2's example goes beyond its upstream original.** In the TypeScript repo
+  `ch02-environment` is a monorepo / devcontainer setup whose only runnable part is the small
+  `apps/agent-console` smoke-test app, which prints an environment report built from
+  already-resolved settings and checks nothing on the machine. This replica turned it into an
+  `agent-console` CLI that probes the machine — a chapter about your environment is better taught
+  by a probe you can run than by a directory layout you read. It is a port that grew on purpose,
+  not a port that drifted.
 
 ## Libraries with no Python equivalent
 
@@ -73,7 +76,9 @@ Where a port could be checked against the original directly, it was:
   what makes the chapter's Byzantine-fault argument.
 - **Chapter 15** treats `AGENT_TLS_TERMINATED=false` as false. The TypeScript uses
   `z.coerce.boolean()`, which reads the string `"false"` as `true` — wrong for a security-posture
-  flag, so the port does not reproduce it.
+  flag, so the port does not reproduce it. This is true of the print baseline (`main`, tag
+  `v1.0.0-print`); the TypeScript `updates` branch fixed it on 2026-10-29
+  (`z.enum(["true","false"])`), so the two agree there.
 - **Chapter 17** offline output is deliberately **non-clinical**: it names no modality, offers no
   diagnosis, claims no confidence, and states in every section that no model was called. The
   zero-argument demo mode is always offline even when a key is present, so a bare `main.py` cannot

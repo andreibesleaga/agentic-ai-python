@@ -8,7 +8,7 @@ branch is frozen with the book.**
 
 | Branch | Purpose | Accepting changes? |
 | ------ | ------- | ------------------ |
-| `main` | The frozen baseline that accompanies the book. | No. |
+| `main` | The frozen baseline that accompanies the book; tag `v1.0.0-print` marks it. | No. |
 | `updates` | Later fixes, documentation corrections and dependency upgrades. | Yes. **Send pull requests here.** |
 
 The printed listings are TypeScript and live in

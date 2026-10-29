@@ -26,7 +26,7 @@ These are teaching artefacts, not defects. The `LocalSandbox` warning is also in
 
 | Branch | What it is | Security updates |
 | ------ | ---------- | ---------------- |
-| `main` | The frozen baseline that accompanies the book. | No; fixes land on `updates`. |
+| `main` | The frozen baseline that accompanies the book (tag `v1.0.0-print`). | No; fixes land on `updates`. |
 | `updates` | Later fixes and dependency upgrades. | Yes — this is where security fixes land. |
 
 The dependency set is pinned in `uv.lock`. CI audits that locked set with `pip-audit` on every

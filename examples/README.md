@@ -20,7 +20,7 @@ Run recipes are given from the repo root. Each example also has its own `README.
 
 | Directory | Chapter | Example(s) | Tests | Offline run recipe |
 |-----------|---------|-----------|------:|---------------------|
-| [`ch01-landscape/`](./ch01-landscape/) | 1 — The Agentic AI Landscape | `eco-pharma-redesigner`, `enterprise-risk-auditor`, `customer-support` | 208 | `uv run pytest examples/ch01-landscape/<project>/tests` |
+| [`ch01-landscape/`](./ch01-landscape/) | 1 — The TypeScript Agentic Landscape | `eco-pharma-redesigner`, `enterprise-risk-auditor`, `customer-support` | 208 | `uv run pytest examples/ch01-landscape/<project>/tests` |
 | [`ch02-environment/`](./ch02-environment/) | 2 — Setting Up the Practitioner's Environment | `agent-console` | 19 | `uv run pytest examples/ch02-environment/agent-console/tests` |
 | [`ch03-agentic-patterns/`](./ch03-agentic-patterns/) | 3 — The Theory of Agentic Design Patterns | `patterns-sampler` (+ pattern dictionary) | 20 | `uv run pytest examples/ch03-agentic-patterns/patterns-sampler/tests` |
 | [`ch04-agentic-shift/`](./ch04-agentic-shift/) | 4 — The Agentic Shift | `research-loop` | 62 | `uv run pytest examples/ch04-agentic-shift/research-loop/tests` |
@@ -30,7 +30,7 @@ Run recipes are given from the repo root. Each example also has its own `README.
 | [`ch08-kanban-pattern/`](./ch08-kanban-pattern/) | 8 — The Kanban Pattern | `multi-agent-etl` | 37 | `uv run pytest examples/ch08-kanban-pattern/multi-agent-etl/tests` |
 | [`ch09-distributed-actor-model/`](./ch09-distributed-actor-model/) | 9 — The Distributed Actor Model | excluded (see README) | — | n/a — README.md |
 | [`ch10-team-archetypes/`](./ch10-team-archetypes/) | 10 — Team Archetypes | `archetype-arena` (+ pattern dictionary) | 19 | `uv run pytest examples/ch10-team-archetypes/archetype-arena/tests` |
-| [`ch11-a2a-protocol/`](./ch11-a2a-protocol/) | 11 — Agent-to-Agent (A2A) Protocol | `concierge-vendor` | 39 | `uv run pytest examples/ch11-a2a-protocol/concierge-vendor/tests` |
+| [`ch11-a2a-protocol/`](./ch11-a2a-protocol/) | 11 — Agent2Agent (A2A) Protocol | `concierge-vendor` | 39 | `uv run pytest examples/ch11-a2a-protocol/concierge-vendor/tests` |
 | [`ch12-mcp-protocol/`](./ch12-mcp-protocol/) | 12 — The Model Context Protocol | `enterprise-telemetry` | 13 | `uv run pytest examples/ch12-mcp-protocol/enterprise-telemetry/tests` |
 | [`ch13-advanced-agentic/`](./ch13-advanced-agentic/) | 13 — OS-Level Personal Agents | `personal-agent` | 100 | `uv run pytest examples/ch13-advanced-agentic/personal-agent/tests` |
 | [`ch14-observability-testing-economics/`](./ch14-observability-testing-economics/) | 14 — Observability, Testing, Economics | `observable-agent` | 18 | `uv run pytest examples/ch14-observability-testing-economics/observable-agent/tests` |
@@ -38,7 +38,7 @@ Run recipes are given from the repo root. Each example also has its own `README.
 | [`ch16-future-scalable-evolving/`](./ch16-future-scalable-evolving/) | 16 — Future: Scalable, Self-Evolving | `hybrid-agent` | 26 | `uv run pytest examples/ch16-future-scalable-evolving/hybrid-agent/tests` |
 | [`ch17-ethics-alignment-sustainability/`](./ch17-ethics-alignment-sustainability/) | 17 — Ethics, Alignment, Sustainability | `AgenticMedicalImagingHelper` | 167 | `uv run pytest examples/ch17-ethics-alignment-sustainability/AgenticMedicalImagingHelper/tests` |
 
-**Total: 942 tests**, all passing with no API keys set (2026-07-31).
+**Total: 942 tests**, all passing with no API keys set (2026-10-21).
 
 ## Getting started
 
