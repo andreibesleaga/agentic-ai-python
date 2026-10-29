@@ -164,7 +164,7 @@ composed.
 - **HTTP transport: `httpx` rather than the `openai` SDK.** The TypeScript original issues a raw
   `fetch` against `https://openrouter.ai/api/v1/chat/completions`; `httpx.AsyncClient` mirrors that
   request 1:1 (same URL, headers, `response_format`, `max_tokens: 600`). `httpx` is already a repo
-  root dependency, and this is what the port plan specifies for this example.
+  root dependency, so the example adds no new one.
 - **The live call is isolated in `src/llm.py`.** The TypeScript keeps `fetch` inline in
   `propose.ts`; the house convention puts every LLM touchpoint behind a per-example seam that returns
   `None` (rather than raising) on any failure. `propose.py` keeps the TypeScript module's role —

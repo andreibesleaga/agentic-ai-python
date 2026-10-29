@@ -2,8 +2,9 @@
 
 Companion code (Python replica) for **Agentic AI Architectures: Multi-Agent System Patterns with
 TypeScript** (Besleaga, 2026). Mirrors the chapter/example directory layout of the TypeScript
-original, [`agentic-ai-architectures`](https://github.com/andreibesleaga/agentic-ai-architectures/tree/main/examples),
-exactly — same chapter numbers, same example names, same theory/exclusion chapters.
+original, [`agentic-ai-architectures`](https://github.com/andreibesleaga/agentic-ai-architectures/tree/main/examples):
+same chapter numbers, same example names, same theory/exclusion chapters. Chapter-level READMEs
+exist here only for ch01, ch03, ch09 and ch10.
 
 Each subdirectory is keyed to a book chapter. Every runnable example is self-contained (own
 README, own `.env.example`, own `src/` + `tests/`). Pick the chapter you care about.
@@ -42,15 +43,12 @@ Run recipes are given from the repo root. Each example also has its own `README.
 ## Getting started
 
 ```bash
-uv sync --all-extras --dev                                  # one root-level dependency set
+uv sync --frozen --all-extras --dev                         # one root-level dependency set
 uv run pytest examples/ch04-agentic-shift/research-loop/tests -q   # one example (see note below)
 uv run python examples/ch04-agentic-shift/research-loop/src/main.py
-./scripts/smoke.sh < /dev/null                              # every entry point, keyless
+./scripts/smoke.sh                                          # every entry point, keyless
 uv run pytest examples/<ch>/<example>/tests -m live         # live — needs real keys in a local .env
 ```
-
-The smoke run needs stdin closed (`< /dev/null`) when started from an interactive terminal; see
-the root [README](../README.md#quick-start).
 
 > **Run pytest one example at a time.** A repo-wide `uv run pytest` fails collection: examples are
 > import-isolated, so top-level module names (`llm.py`, `trace.py`, …) repeat across them and clash

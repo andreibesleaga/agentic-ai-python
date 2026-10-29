@@ -141,7 +141,7 @@ writes into the repo tree.
   and the test fake need the same canned shapes. Behaviour matches `mockClient` in
   `tests/loop.test.ts`: ordered queue, records every call, raises loudly when drained.
 - **Model id kept as-is.** The default is still `claude-sonnet-4-6`, read out of the TypeScript
-  original as the port plan requires — not the model this repo would pick for new code.
+  original so both versions call the same model — not the model this repo would pick for new code.
 - The mocked `web_search()` keeps the TypeScript 120 ms simulated latency
   (`tools.SEARCH_LATENCY_SECONDS`), so the offline suite takes a few seconds rather than
   milliseconds.

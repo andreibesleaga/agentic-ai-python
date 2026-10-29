@@ -1,7 +1,7 @@
 """Ch14 §14.9 — OpenTelemetry init, with a no-op fallback.
 
-Port of the TypeScript `src/instrument.ts`, with one substitution the port plan
-sanctions: **Traceloop is dropped**. The TypeScript version relies on
+Port of the TypeScript `src/instrument.ts`, with one substitution:
+**Traceloop is dropped**. The TypeScript version relies on
 `@traceloop/node-server-sdk` to auto-instrument the OpenAI / Anthropic SDKs on
 construction; the Python port hand-writes the same three spans
 (`agent.execute`, `agent.plan`, `verifier.check`) with the same GenAI

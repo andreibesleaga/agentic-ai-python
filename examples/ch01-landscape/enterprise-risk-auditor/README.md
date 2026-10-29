@@ -152,7 +152,7 @@ real (against fixtures) in the keyless suite; none of them is stubbed away.
   interrupt list, a module-level checkpoint dict, and `update_state()` + `invoke(None)` to resume.
   The Python `langgraph` package exists and is a repo dependency — it is used in Ch17, where a
   fan-out/fan-in graph actually needs it. At four sequential stages, the framework would hide the
-  lesson. (This follows §6 of the port plan, which specifies a sequential CLI pipeline here.)
+  lesson.
 - **No Tavily/Firecrawl SDKs.** Both APIs are called directly with `httpx`
   (`POST /search` with `{"query", "search_depth": "advanced"}`; `POST /v1/scrape` with
   `{"url", "formats": ["markdown"]}`, bearer auth on both). Same endpoints, same parameters, one

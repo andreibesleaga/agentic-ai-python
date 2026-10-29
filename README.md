@@ -31,15 +31,11 @@ print-locked TypeScript directory).
 ## Quick start
 
 ```bash
-uv sync --all-extras --dev                                        # once
+uv sync --frozen --all-extras --dev                               # once
 uv run python examples/ch03-agentic-patterns/patterns-sampler/src/main.py   # run any example
 uv run pytest examples/ch03-agentic-patterns/patterns-sampler/tests -q      # test it
-./scripts/smoke.sh < /dev/null                                    # every entry point, keyless
+./scripts/smoke.sh                                                # every entry point, keyless
 ```
-
-Close stdin for the smoke run (`< /dev/null`) when you start it from an interactive terminal:
-the `examples/ch13-advanced-agentic/personal-agent` entry point otherwise waits for terminal
-input until the script's 120-second timeout and is reported as failed. CI is not affected.
 
 Everything runs with **no API keys**. To go live, copy an example's `.env.example` to `.env` in
 that example's directory and fill in real keys (`.env` is gitignored repo-wide).
@@ -134,8 +130,8 @@ supported install and gives you exactly the dependency set the counts below were
 run. `main` is frozen to the book, like the TypeScript repo; later fixes land on the `updates`
 branch.
 
-CI (`.github/workflows/ci.yml`) runs on every push and pull request to `main`, every Monday at
-06:30 UTC, and on manual dispatch. The `test` job runs on Python 3.11, 3.12, 3.13 and 3.14:
+CI (`.github/workflows/ci.yml`) runs on every push and pull request to `main` and `updates`,
+every Monday at 06:30 UTC, and on manual dispatch. The `test` job runs on Python 3.11, 3.12, 3.13 and 3.14:
 `uv sync --locked --all-extras --dev`, `uv run ruff check .`, one pytest process per example (an
 example whose suite collects no tests fails the job), then `./scripts/smoke.sh`. The `audit` job
 exports the locked dependency set, extras and the dev group included (`uv export --frozen`), and

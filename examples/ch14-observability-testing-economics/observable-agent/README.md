@@ -190,7 +190,7 @@ reject / multi-iteration paths, and the three arms of the offline-fallback invar
 
 ## Simplifications vs the TypeScript version
 
-- **Traceloop is dropped**, per the port plan. The TypeScript version leans on
+- **Traceloop is dropped.** The TypeScript version leans on
   `@traceloop/node-server-sdk` to auto-instrument the SDKs on construction; this port hand-writes
   the same three spans with the same attributes, so there is nothing left for an auto-instrumentor
   to add. Consequence: `src/instrument.py` is plain `opentelemetry-sdk` setup
@@ -215,7 +215,7 @@ reject / multi-iteration paths, and the three arms of the offline-fallback invar
 - **pydantic instead of zod** for `Result`; same five fields, same optionality, same non-negative
   integer constraints. `total_tokens` is the snake_cased `totalTokens`, and `VerifierVerdict.pass_`
   carries a trailing underscore because `pass` is a Python keyword.
-- **No `CircuitBreaker` / `BudgetTracker` classes.** The port plan names them, but the TypeScript
+- **No `CircuitBreaker` / `BudgetTracker` classes.** The TypeScript
   original has neither — both are a handful of lines inline at the top of the loop body, and
   extracting them into classes would add an abstraction the original does not have (and hide the
   one thing §14.9 wants you to see). The constants, thresholds, span event, and reason strings are
