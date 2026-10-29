@@ -185,7 +185,7 @@ it is delivered on. So the stack goes.
 **Reshaped (and why)**
 
 - **Four workers became three.** TypeScript routes to `hardware` / `billing` / `scheduling` / `faq`;
-  the port plan specifies `triage` / `billing` / `technical`. So `hardware` + `scheduling` fold into
+  this port uses `triage` / `billing` / `technical`. So `hardware` + `scheduling` fold into
   **technical** (the device fault *and* the technician visit that follows one — the TS scheduling
   worker only ever booked visits for hardware faults), and `faq` becomes **triage**, the generalist
   that answers coverage questions and catches anything unclassifiable; it also inherits the TS graph's

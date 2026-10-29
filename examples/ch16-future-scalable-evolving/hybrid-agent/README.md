@@ -196,7 +196,7 @@ run `sys.executable`, never a shell utility that might be missing on the host.
 
 ## Simplifications vs the TypeScript version
 
-- **The whole Kubernetes tier is excluded**, per the port plan (§6). Gone:
+- **The whole Kubernetes tier is excluded.** Gone:
   `KubernetesSandbox` (the `kubectl exec` shim), `infra/Dockerfile` +
   `infra/mcp.Dockerfile`, `infra/k8s/*.yaml` (SandboxTemplate / SandboxWarmPool
   / RBAC / fallback Deployment), `scripts/e2e/*` and `bin/kind`, and

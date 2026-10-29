@@ -175,7 +175,7 @@ They cover the §11.8 acceptance criteria (Table 11-4):
 
 ## Simplifications vs the TypeScript version
 
-- **`src/types.py` is `src/a2a_types.py`.** The port plan names it `types.py`, but this repo puts
+- **`src/types.py` is `src/a2a_types.py`.** A direct port of `types.ts` would be `types.py`, but this repo puts
   each example's `src/` on `sys.path`, and a module named `types` there is unimportable: the stdlib
   `types` is already in `sys.modules` before any of our code runs, so `from types import Artifact`
   would resolve to the standard library and fail. Same contents, different filename.

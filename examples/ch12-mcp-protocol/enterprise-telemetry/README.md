@@ -216,8 +216,8 @@ host take an equivalent stdio launch entry.
   takes its collaborator as a parameter, so the in-band error path is tested
   in-process with no subprocess and no monkeypatching. The TypeScript version
   never tests that branch.
-- **`TELEMETRY_FAKE_NOW` replaces `new Date().toISOString()`** for determinism,
-  as specified in the port plan. Unset, behaviour is identical to TypeScript.
+- **`TELEMETRY_FAKE_NOW` replaces `new Date().toISOString()`** for determinism.
+  Unset, behaviour is identical to TypeScript.
 - **No `screenshot.png`.** The architecture diagrams (`context`, `runtime`,
   `components`) are carried over unchanged from the TypeScript original; a
   Python terminal capture has not been taken.

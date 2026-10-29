@@ -80,8 +80,3 @@ Where a port could be checked against the original directly, it was:
   spend money or emit model-generated medical text.
 - **Chapter 16**'s `LocalSandbox` is **intentionally unhardened**, exactly as in the TypeScript
   original — it is a teaching example of what not to ship. Do not copy it into anything real.
-
----
-
-A full three-way comparison of all 18 examples across TypeScript, Python and PHP — with every
-difference classified as intentional-and-documented or not — lives in `BOOK/PARITY-MATRIX.md`.

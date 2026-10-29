@@ -187,7 +187,7 @@ Every arrow is one `telemetry.span(name, attrs, fn)` call in `src/orchestrator.p
   *client*: it spawns `@modelcontextprotocol/server-filesystem` with `bunx`, so the sandbox
   rule the chapter is teaching lives in someone else's package. The Python port ships the
   server itself (`src/fs_mcp.py`, ~100 lines) and keeps the client (`src/fs_client.py`)
-  as the port of `fs-mcp.ts`. This is what the port plan §6 asks for, and it makes the
+  as the port of `fs-mcp.ts`. This makes the
   containment rule directly unit-testable — which is the whole reason the example exists.
   Tool names (`read_text_file`, `list_directory`) and the anchoring behaviour are unchanged.
 - **`types.ts` → `agent_types.py`.** A module named `types.py` on `sys.path` would shadow the

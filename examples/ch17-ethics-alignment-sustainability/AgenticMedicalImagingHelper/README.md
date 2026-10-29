@@ -222,7 +222,7 @@ bytes each) — no binaries in the repo. All reports are written under pytest's 
 
 - **The fan-out is a real `Send`, not a `Promise.all` inside one node.** The TypeScript
   `analyzeImages` node gathers every image, runs them through `p-limit`, and returns one array;
-  LangGraph Python has a first-class map-reduce primitive, and the port plan calls for it. So there
+  LangGraph Python has a first-class map-reduce primitive, and this port uses it. So there
   are four graph steps rather than three: a conditional edge from `START` emitting one
   `Send("analyze_image", task)` per image, then the `analyze_image` node itself. The fan-in is the
   `operator.add` reducer on `image_results`, and `p-limit`'s role is played by LangGraph's
