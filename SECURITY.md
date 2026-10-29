@@ -7,8 +7,8 @@ the next section before reporting anything.
 
 ## Intentionally unhardened by design
 
-These are teaching artefacts, not defects. Each one is documented in the project's `README.md`
-and in [KNOWN-DIFFERENCES.md](./KNOWN-DIFFERENCES.md):
+These are teaching artefacts, not defects. The `LocalSandbox` warning is also in that example's
+`README.md` and in [KNOWN-DIFFERENCES.md](./KNOWN-DIFFERENCES.md):
 
 - **`ch16-future-scalable-evolving/hybrid-agent` — `LocalSandbox`.** It runs model-generated
   commands through the host shell, as the user who started the process, with **no isolation**:
