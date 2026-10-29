@@ -121,7 +121,7 @@ the same Gemini vision call into a fan-out/fan-in graph.
 
 ## 8. References
 
-- Manuscript: Ch1 §1.6 (three Ch1 projects overview), `._File:` callouts for `src/schemas.ts` +
+- Manuscript: Ch1 §1.6 (three Ch1 projects overview), file callouts for `src/schemas.ts` +
   `src/pipeline.ts` (ported here as `src/schemas.py` + `src/pipeline.py`).
 - Code: `src/schemas.py`, `src/pipeline.py`, `src/llm.py`, `src/main.py`.
 - External: [`google-genai`](https://googleapis.github.io/python-genai/) — Google Gemini API.

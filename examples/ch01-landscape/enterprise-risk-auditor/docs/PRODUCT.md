@@ -138,7 +138,7 @@ size, not capability.
 
 ## 8. References
 
-- Manuscript: Ch1 §1.6, `._File:` callouts for `lib/types.ts` + `lib/agent/graph.ts` (ported here as
+- Manuscript: Ch1 §1.6, file callouts for `lib/types.ts` + `lib/agent/graph.ts` (ported here as
   `src/state.py` + `src/agent/graph.py`).
 - Code: `src/state.py`, `src/agent/{graph,nodes}.py`, `src/services/{auditor,compliance}.py`,
   `src/llm.py`, `src/main.py`.

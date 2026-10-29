@@ -2,8 +2,9 @@
 
 Companion code (Python replica) for **Agentic AI Architectures: Multi-Agent System Patterns with
 TypeScript** (Besleaga, 2026). Mirrors the chapter/example directory layout of the TypeScript
-original, [`agentic-ai-architectures`](https://github.com/andreibesleaga/agentic-ai-architectures/tree/main/examples),
-exactly — same chapter numbers, same example names, same theory/exclusion chapters.
+original, [`agentic-ai-architectures`](https://github.com/andreibesleaga/agentic-ai-architectures/tree/main/examples):
+same chapter numbers, same example names, same theory/exclusion chapters. Chapter-level READMEs
+exist here only for ch01, ch03, ch09 and ch10.
 
 Each subdirectory is keyed to a book chapter. Every runnable example is self-contained (own
 README, own `.env.example`, own `src/` + `tests/`). Pick the chapter you care about.
