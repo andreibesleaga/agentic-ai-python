@@ -31,15 +31,11 @@ print-locked TypeScript directory).
 ## Quick start
 
 ```bash
-uv sync --all-extras --dev                                        # once
+uv sync --frozen --all-extras --dev                               # once
 uv run python examples/ch03-agentic-patterns/patterns-sampler/src/main.py   # run any example
 uv run pytest examples/ch03-agentic-patterns/patterns-sampler/tests -q      # test it
-./scripts/smoke.sh < /dev/null                                    # every entry point, keyless
+./scripts/smoke.sh                                                # every entry point, keyless
 ```
-
-Close stdin for the smoke run (`< /dev/null`) when you start it from an interactive terminal:
-the `examples/ch13-advanced-agentic/personal-agent` entry point otherwise waits for terminal
-input until the script's 120-second timeout and is reported as failed. CI is not affected.
 
 Everything runs with **no API keys**. To go live, copy an example's `.env.example` to `.env` in
 that example's directory and fill in real keys (`.env` is gitignored repo-wide).

@@ -11,6 +11,11 @@
 # The API-key variables are actively unset (not merely "assumed absent"), so a
 # developer with a populated shell or a sourced .env gets the same result as CI.
 #
+# stdin is closed for every entry point (< /dev/null), so an example that reads
+# from the terminal when stdin is interactive (or from an open pipe) sees EOF
+# at once and takes its default path, instead of waiting until the timeout. The script
+# therefore gives the same result from a terminal, a pipe or CI.
+#
 # Usage:
 #   ./scripts/smoke.sh            # all examples
 #   ./scripts/smoke.sh ch11 ch12  # only examples whose path matches a filter
@@ -29,6 +34,7 @@ KEY_VARS=(
   ANTHROPIC_API_KEY OPENAI_API_KEY OPENROUTER_API_KEY
   GOOGLE_API_KEY GEMINI_API_KEY GOOGLE_GENERATIVE_AI_API_KEY
   TAVILY_API_KEY FIRECRAWL_API_KEY TELEGRAM_BOT_TOKEN
+  VITE_OPENAI_API_KEY UPSTREAM_API_KEY
 )
 
 pass=0
@@ -51,7 +57,7 @@ for entry in examples/*/*/src/main.py; do
   printf '%-58s ' "$label"
 
   output=$(env "${KEY_VARS[@]/#/--unset=}" \
-    timeout "$TIMEOUT" uv run python "$entry" 2>&1)
+    timeout "$TIMEOUT" uv run python "$entry" 2>&1 < /dev/null)
   status=$?
 
   if [ "$status" -eq 0 ]; then
