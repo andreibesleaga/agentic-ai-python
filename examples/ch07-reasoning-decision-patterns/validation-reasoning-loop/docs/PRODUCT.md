@@ -140,7 +140,8 @@ chapter's explicit point: the loop's pattern is the composition of §4.4 + §4.5
   §7.11 (this hands-on).
 - Code: `src/loop.py`, `src/propose.py`, `src/llm.py`, `src/tools.py`, `src/main.py`,
   `src/buffer.py` (vendored); `tests/test_loop.py` (6 acceptance tests), `tests/test_propose.py`
-  (4 proposer-fallback tests), `tests/test_llm.py` (4 seam tests), `tests/live/test_smoke.py` (2, deselected by default).
+  (4 proposer-fallback tests), `tests/test_llm.py` (4 seam tests), `tests/live/test_smoke.py` (2,
+  deselected by default).
 - TypeScript original:
   `agentic-ai-architectures/examples/ch07-reasoning-decision-patterns/validation-reasoning-loop/`.
 - Cross-chapter: Ch4 §4.8 (base loop), Ch6 §6.4 (buffer), Ch9 (distributed), Ch14 (instrumentation),

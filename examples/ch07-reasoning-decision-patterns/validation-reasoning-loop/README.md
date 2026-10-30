@@ -122,8 +122,8 @@ OPENROUTER_API_KEY=sk-or-... uv run pytest -m live \
     examples/ch07-reasoning-decision-patterns/validation-reasoning-loop/tests/live -q
 ```
 
-14 offline tests (6 ported from `loop.test.ts`, 4 from `propose.test.ts`, 4 seam tests), 2 live tests
-deselected by default.
+14 offline tests (6 ported from `loop.test.ts`, 4 from `propose.test.ts`, 4 seam tests), 2 live
+tests deselected by default.
 
 ### Acceptance criteria (Table 7-4)
 

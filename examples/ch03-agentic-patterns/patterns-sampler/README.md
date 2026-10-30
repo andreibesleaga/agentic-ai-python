@@ -103,8 +103,8 @@ OPENROUTER_API_KEY=sk-or-... uv run pytest -m live \
 `tests/test_llm.py` covers the `llm.py` seam (MockLlm ordering + drain-raise, `make_llm`
 selection, the pydantic structured-output boundary). `tests/test_patterns.py` covers one
 load-bearing invariant per pattern, plus the pure helpers (`apply_action`, `call_tool`,
-`ready_set`, `route_for`, the ping-pong guard). `tests/live/test_smoke.py` is marked `@pytest.mark.live`
-and excluded by the repo's default `pytest` marker filter.
+`ready_set`, `route_for`, the ping-pong guard). `tests/live/test_smoke.py` is marked
+`@pytest.mark.live` and excluded by the repo's default `pytest` marker filter.
 
 ## What this hands-on demonstrates
 
