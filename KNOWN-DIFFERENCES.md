@@ -16,8 +16,9 @@ big enough to be worth knowing before you compare a Python file to its TypeScrip
   with no API keys set: each LLM touchpoint falls back to deterministic output when no key is
   present, and to the *same* output when a key is present but the call fails (except the two
   samplers, `patterns-sampler` and `archetype-arena`; see the README's Conventions). Several
-  TypeScript examples simply exit with an error when a key is missing. Where that changed an exit code it is
-  noted in the example's README (most visibly Chapter 17, which exits 0 offline rather than 1).
+  TypeScript examples simply exit with an error when a key is missing. Where that changed an exit
+  code it is noted in the example's README (most visibly Chapter 17, which exits 0 offline rather
+  than 1).
 - **Dependency pins are not tied to the print.** Both repos pin exact versions. The TypeScript pins
   keep the printed listings reproducible. Here `pyproject.toml` pins every dependency (`==`) to the
   version `uv.lock` resolves; this replica is not print-referenced, so those pins move with
@@ -25,6 +26,10 @@ big enough to be worth knowing before you compare a Python file to its TypeScrip
 - **Frontends are not ported.** No Next.js, React or CopilotKit anywhere. Chapter 1's
   `customer-support` becomes a supervisor-pattern CLI and Chapter 1's `enterprise-risk-auditor`
   becomes a sequential CLI pipeline; both keep the agent logic and drop the delivery stack.
+- **Most chapter-level READMEs are not ported.** The TypeScript repo has one per chapter folder;
+  [examples/README.md](./examples/README.md) lists the four that exist here. The other chapters'
+  notes, including the governance dictionary in the TypeScript
+  `ch17-ethics-alignment-sustainability/README.md`, are in the TypeScript repo and the book.
 - **One pytest process per example.** Examples are import-isolated, so top-level module names
   (`llm.py`, `trace.py`, …) repeat across them and collide in a single process. Run each example's
   suite on its own; CI loops accordingly.
