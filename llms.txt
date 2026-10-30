@@ -1,0 +1,17 @@
+# Agentic AI Python
+
+> The experimental Python translation of `agentic-ai-architectures`, the companion code for the Wiley book *Agentic AI Architectures: Multi-Agent System Patterns with TypeScript* (2026) by Andrei Besleaga. It is not print-locked.
+
+## Docs
+
+- [README.md](README.md): overview, quick start, the example table and the toolchain baseline
+- [KNOWN-DIFFERENCES.md](KNOWN-DIFFERENCES.md): where this Python port differs from the TypeScript original
+- [examples/README.md](examples/README.md): the examples, their test counts and offline run recipes
+- [CONTRIBUTING.md](CONTRIBUTING.md): branches, conventions and what a good change looks like
+- [SECURITY.md](SECURITY.md): security policy
+
+## Rules
+
+- Install with `uv sync --frozen --all-extras --dev`.
+- Run pytest one example at a time: a repo-wide `uv run pytest` fails collection.
+- Every default test suite and entry point runs keyless and offline; an API key is always optional.
