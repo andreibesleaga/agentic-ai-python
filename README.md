@@ -113,7 +113,7 @@ the handful of deliberate divergences. Per-example detail lives in each example'
 | Tool | Version | Notes |
 | ---- | ------- | ----- |
 | Python | 3.11+ | CI matrix runs 3.11, 3.12, 3.13 and 3.14; verified locally on 3.14.5 |
-| [uv](https://docs.astral.sh/uv/) | latest | dependency management + `uv run` task runner |
+| [uv](https://docs.astral.sh/uv/) | 0.11.19 (CI pins it) | dependency management + `uv run` task runner |
 | pytest | 9.1.1 (via `uv sync`) | `testpaths = ["examples"]`; `live` marker excluded by default |
 | ruff | 0.17.1 (via `uv sync`) | lint, `uv run ruff check .` — `E,F,I,UP,B,SIM,RET,C901`, max complexity 10 |
 | mypy | 2.4.0 (via `uv sync`) | advisory type-checking, not enforced in CI |
@@ -134,8 +134,8 @@ every Monday at 06:30 UTC, and on manual dispatch. The `test` job runs on Python
 `uv sync --locked --all-extras --dev`, `uv run ruff check .`, one pytest process per example (an
 example whose suite collects no tests fails the job), then `./scripts/smoke.sh`. The `audit` job
 exports the locked dependency set, extras and the dev group included (`uv export --frozen`), and
-fails on any known vulnerability (`uvx pip-audit --strict`); because the advisory database changes,
-the weekly run can turn red on an unchanged tree.
+fails on any known vulnerability (`uvx pip-audit==2.10.1 --strict`); because the advisory database
+changes, the weekly run can turn red on an unchanged tree.
 
 _Last full verification: 2026-10-21, after a full `uv lock --upgrade`, on Python 3.11 and 3.14 —
 **942 tests pass** across all 18 example suites with **no API keys set** (one pytest process per
