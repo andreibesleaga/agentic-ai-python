@@ -77,7 +77,7 @@ implementations in both directions**, and their agent-card and SSE payloads comp
 ## Known differences from the TypeScript original
 
 [KNOWN-DIFFERENCES.md](./KNOWN-DIFFERENCES.md) collects the repo-wide divergences (mandatory
-keyless-offline mode, dependency floors instead of exact pins, no ported frontends), the libraries
+keyless-offline mode, dependency pins not tied to the print, no ported frontends), the libraries
 with no Python equivalent, the equivalences that were verified against the TypeScript directly, and
 the handful of deliberate divergences. Per-example detail lives in each example's
 *Simplifications vs the TypeScript version* section.
@@ -110,25 +110,24 @@ the handful of deliberate divergences. Per-example detail lives in each example'
 
 ## Verified toolchain
 
-| Tool | Minimum version | Notes |
-| ---- | ---------------- | ----- |
+| Tool | Version | Notes |
+| ---- | ------- | ----- |
 | Python | 3.11+ | CI matrix runs 3.11, 3.12, 3.13 and 3.14; verified locally on 3.14.5 |
 | [uv](https://docs.astral.sh/uv/) | latest | dependency management + `uv run` task runner |
-| pytest | ≥ 9.1 (via `uv sync`) | `testpaths = ["examples"]`; `live` marker excluded by default |
-| ruff | ≥ 0.15 (via `uv sync`) | lint, `uv run ruff check .` — `E,F,I,UP,B,SIM,RET,C901`, max complexity 10 |
-| mypy | ≥ 2.3 (via `uv sync`) | advisory type-checking, not enforced in CI |
+| pytest | 9.1.1 (via `uv sync`) | `testpaths = ["examples"]`; `live` marker excluded by default |
+| ruff | 0.17.1 (via `uv sync`) | lint, `uv run ruff check .` — `E,F,I,UP,B,SIM,RET,C901`, max complexity 10 |
+| mypy | 2.4.0 (via `uv sync`) | advisory type-checking, not enforced in CI |
 
-Unlike the print-locked TypeScript repo, dependencies here are declared as **lower bounds**, not
-exact pins: readers should get current, maintained SDKs. `uv.lock` pins the exact set this tree was
-verified against, so a clone reproduces today's build, while `uv lock --upgrade` moves the repo
-forward and CI proves it still passes.
+Dependencies are **pinned exactly** (`==`) in `pyproject.toml` to the versions `uv.lock` resolves,
+so the declared set is the verified set. Updates are same-major bumps, made on the `updates`
+branch.
 
 `uv.lock` is the reproducible surface of this repo: `uv sync --frozen --all-extras --dev` is the
 supported install and gives you exactly the dependency set the counts below were verified against
 (CI installs with `--locked`, which additionally fails if the lockfile has drifted from
-`pyproject.toml`). `uv lock --upgrade` is a maintainer operation, not something a reader needs to
-run. `main` is frozen to the book, like the TypeScript repo; later fixes land on the `updates`
-branch.
+`pyproject.toml`). Changing a pin and running `uv lock` is a maintainer operation, not something a
+reader needs to do. `main` is frozen to the book, like the TypeScript repo; later fixes land on the
+`updates` branch.
 
 CI (`.github/workflows/ci.yml`) runs on every push and pull request to `main` and `updates`,
 every Monday at 06:30 UTC, and on manual dispatch. The `test` job runs on Python 3.11, 3.12, 3.13 and 3.14:

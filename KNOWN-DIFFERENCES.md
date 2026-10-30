@@ -17,10 +17,10 @@ big enough to be worth knowing before you compare a Python file to its TypeScrip
   present, and to the *same* output when a key is present but the call fails. Several TypeScript
   examples simply exit with an error when a key is missing. Where that changed an exit code it is
   noted in the example's README (most visibly Chapter 17, which exits 0 offline rather than 1).
-- **Dependencies are lower bounds, not exact pins.** The TypeScript repo pins exact versions so the
-  printed listings stay reproducible. This replica is not print-referenced, so `pyproject.toml`
-  declares `>=` floors and `uv.lock` pins the verified resolution — reproducible today, and
-  `uv lock --upgrade` moves it forward with CI as the safety net.
+- **Dependency pins are not tied to the print.** Both repos pin exact versions. The TypeScript pins
+  keep the printed listings reproducible. Here `pyproject.toml` pins every dependency (`==`) to the
+  version `uv.lock` resolves; this replica is not print-referenced, so those pins move with
+  same-major bumps on the `updates` branch.
 - **Frontends are not ported.** No Next.js, React or CopilotKit anywhere. Chapter 1's
   `customer-support` becomes a supervisor-pattern CLI and Chapter 1's `enterprise-risk-auditor`
   becomes a sequential CLI pipeline; both keep the agent logic and drop the delivery stack.
