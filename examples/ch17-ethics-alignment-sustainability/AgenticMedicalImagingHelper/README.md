@@ -4,7 +4,7 @@ Chapter 17 — [`Ethics, Alignment, Sustainability`](../../ch17-ethics-alignment
 Python replica of the TypeScript original at
 [`agentic-ai-architectures/examples/ch17-ethics-alignment-sustainability/AgenticMedicalImagingHelper`](https://github.com/andreibesleaga/agentic-ai-architectures/tree/main/examples/ch17-ethics-alignment-sustainability/AgenticMedicalImagingHelper).
 
-Stack: **langgraph** + **langchain-core** (the fan-out / fan-in `StateGraph`), **google-genai**
+Stack: **langgraph** (the fan-out / fan-in `StateGraph`), **google-genai**
 (vision, with Google Search grounding), **Pillow** (resize / encode), **argparse** (CLI) — all
 already root dependencies.
 
