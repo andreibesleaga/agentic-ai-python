@@ -8,7 +8,7 @@ branch is frozen with the book.**
 
 | Branch | Purpose | Accepting changes? |
 | ------ | ------- | ------------------ |
-| `main` | The frozen baseline that accompanies the book; tag `v1.0.0-print` marks it. | No. |
+| `main` | The verified tree that accompanies the book: `updates` is fast-forwarded into it after each full verification (last: 30 Oct 2026). Tag `v1.0.0-print` marks the 21 Oct 2026 print baseline. | No. |
 | `updates` | Later fixes, documentation corrections and dependency upgrades. | Yes. **Send pull requests here.** |
 
 The printed listings are TypeScript and live in
