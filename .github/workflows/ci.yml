@@ -62,6 +62,15 @@ jobs:
         # src/main.py must exit 0 with every provider key unset.
         run: ./scripts/smoke.sh
 
+      - name: personal-agent without the telegram extra
+        # The Telegram adapter must import and configure without its optional
+        # extra and say so clearly. Those tests are skipped while the extra is
+        # installed (--all-extras above), so this one suite runs again without
+        # it. Last step on purpose: the sync drops every extra from the venv.
+        run: |
+          uv sync --locked --dev
+          uv run pytest examples/ch13-advanced-agentic/personal-agent/tests -q
+
   audit:
     name: Dependency audit (pip-audit)
     runs-on: ubuntu-latest
