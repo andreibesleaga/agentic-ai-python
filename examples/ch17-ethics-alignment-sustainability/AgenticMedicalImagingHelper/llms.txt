@@ -7,7 +7,7 @@ Chapter 17 companion example for *Agentic AI Architectures: Multi-Agent System P
 ## Docs
 - [README.md](README.md): graph diagram, ethics-control table, module layout, input/output structure, exit codes, full simplifications-vs-TypeScript rationale
 - [docs/PRODUCT.md](docs/PRODUCT.md): PRD/SPEC/user stories/architecture (the TypeScript original's COMPLIANCE.md / threat model / ADRs are not duplicated here — this port reproduces the code they describe)
-- [.env.example](.env.example): `GOOGLE_API_KEY` / `GEMINI_API_KEY`, `GEMINI_MODEL` (offline default noted)
+- [.env.example](.env.example): `GOOGLE_API_KEY` / `GEMINI_API_KEY`, `GEMINI_MODEL`, `GEMINI_TIMEOUT_MS` (offline default noted)
 
 ## Source
 - [src/domain/types.py](src/domain/types.py): entities, `DISCLAIMER` (a dataclass default — an output without it cannot be constructed), `MAX_CONTEXT_LENGTH`
@@ -23,7 +23,7 @@ Chapter 17 companion example for *Agentic AI Architectures: Multi-Agent System P
 - [src/main.py](src/main.py): composition root — argparse, env read once, model built once
 
 ## Tests
-- [tests/](tests/): 167 offline deterministic tests — domain errors, file scanner, report writer, gemini client, aggregate series, evolution analysis, langgraph agent, end-to-end full analysis + fairness + CLI errors, offline-fallback invariant, inward-only import rule (asserted with `ast`), disclaimer text pinning
+- [tests/](tests/): 170 offline deterministic tests — domain errors, file scanner, report writer, gemini client, aggregate series, evolution analysis, langgraph agent, end-to-end full analysis + fairness + CLI errors, offline-fallback invariant, inward-only import rule (asserted with `ast`), disclaimer text pinning
 - [tests/live/test_smoke.py](tests/live/test_smoke.py): `@pytest.mark.live` — real Gemini calls including the fairness probe, excluded by default
 
 Run offline (default, no key — always offline, even with a key present): `uv run python examples/ch17-ethics-alignment-sustainability/AgenticMedicalImagingHelper/src/main.py`
@@ -34,6 +34,7 @@ Run live tests: `GOOGLE_API_KEY=... uv run pytest examples/ch17-ethics-alignment
 ## Environment
 - `GOOGLE_API_KEY` / `GEMINI_API_KEY` — unset means the deterministic `OfflineVisionModel` runs (default, fixed placeholder text, clearly marked as such); a live call that fails degrades to the same canned text via `FallbackVisionModel`
 - `GEMINI_MODEL` — default `gemini-2.5-pro` (the live test suite defaults to `gemini-2.5-flash` for free-tier quota)
+- `GEMINI_TIMEOUT_MS` — per-request Gemini timeout in milliseconds, default `120000`
 
 Every example in this repo runs keyless with a deterministic offline fallback; the zero-argument demo mode is always offline regardless of whether a key is set, so a bare `main.py` can never spend money or emit medical-looking text from a real model.
 

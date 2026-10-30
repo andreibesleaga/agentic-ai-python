@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import io
 import re
+import threading
 from pathlib import Path
 
 import pytest
@@ -27,6 +28,7 @@ from infrastructure.gemini_client import (
     ImagePart,
     prepare_image_for_gemini,
     utc_now_iso,
+    with_timeout,
 )
 
 SAMPLE_IMAGE_ANALYSIS_RESPONSE = """
@@ -334,3 +336,27 @@ def test_prepare_image_never_enlarges(tmp_path: Path) -> None:
 def test_utc_now_iso_has_the_javascript_toisostring_shape() -> None:
     stamp = utc_now_iso()
     assert re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z", stamp)
+
+
+# ─── with_timeout (TypeScript `describe("withTimeout")`) ──────────────────────
+
+
+def test_with_timeout_returns_the_operations_value_when_it_wins_the_race() -> None:
+    assert with_timeout(lambda: "ok", 1000, "fast op") == "ok"
+
+
+def test_with_timeout_raises_a_labelled_timeout_error_when_the_operation_stalls() -> None:
+    never_set = threading.Event()  # the operation blocks until the test releases it
+    try:
+        with pytest.raises(TimeoutError, match=r"stalled op timed out after 10ms"):
+            with_timeout(never_set.wait, 10, "stalled op")
+    finally:
+        never_set.set()
+
+
+def test_with_timeout_propagates_the_operations_own_exception_unchanged() -> None:
+    def failing() -> str:
+        raise RuntimeError("boom")
+
+    with pytest.raises(RuntimeError, match="^boom$"):
+        with_timeout(failing, 1000, "failing op")
