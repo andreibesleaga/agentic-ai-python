@@ -48,7 +48,7 @@ src/
 tests/
 ├── conftest.py                  # puts src/ on sys.path for import-without-install
 ├── test_llm.py                  # seam: MockLlm ordering + drain-raise, make_llm() selection, pydantic boundary
-├── test_patterns.py             # one load-bearing invariant per pattern
+├── test_patterns.py             # one load-bearing invariant per pattern + the pure helpers
 └── live/
     └── test_smoke.py            # @pytest.mark.live — one live call per pattern, excluded by default
 ```
@@ -100,7 +100,8 @@ OPENROUTER_API_KEY=sk-or-... uv run pytest -m live \
 
 `tests/test_llm.py` covers the `llm.py` seam (MockLlm ordering + drain-raise, `make_llm`
 selection, the pydantic structured-output boundary). `tests/test_patterns.py` covers one
-load-bearing invariant per pattern. `tests/live/test_smoke.py` is marked `@pytest.mark.live`
+load-bearing invariant per pattern, plus the pure helpers (`apply_action`, `call_tool`,
+`ready_set`, `route_for`, the ping-pong guard). `tests/live/test_smoke.py` is marked `@pytest.mark.live`
 and excluded by the repo's default `pytest` marker filter.
 
 ## What this hands-on demonstrates
@@ -138,6 +139,9 @@ Same no-framework stance as the TypeScript original — these belong in larger p
   same "typed error fed back to the model" behaviour at the parse boundary. Tool argument
   schemas (`p03_tool_use.py`) use `pydantic`'s strict mode so a stringified number is rejected
   exactly like zod's default (non-coercing) `z.number()` would be.
+- **Number formatting:** tool results are Python `str(float)`, so `convert_units` returns
+  `"2116800.0"` where the TypeScript `String()` returns `"2116800"` (visible on demo 03's `tool.ok`
+  trace line; the final answer is the same).
 - **Concurrency:** only `p04_planning_dag.run` is `async` (it uses `asyncio.gather` for the
   DAG's ready-set, mirroring the TypeScript `Promise.all`); every other pattern is a plain
   synchronous function, matching the convention used throughout this port: async only where the
