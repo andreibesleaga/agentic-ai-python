@@ -59,8 +59,8 @@ tests/
 - An **OpenRouter** API key — https://openrouter.ai/keys — only needed to run/test live; offline is the default and needs nothing.
 
 ```bash
-cp .env.example .env
-$EDITOR .env    # set OPENROUTER_API_KEY (optional, live only)
+cp examples/ch03-agentic-patterns/patterns-sampler/.env.example examples/ch03-agentic-patterns/patterns-sampler/.env
+$EDITOR examples/ch03-agentic-patterns/patterns-sampler/.env    # set OPENROUTER_API_KEY (optional, live only)
 ```
 
 ## Quick start
