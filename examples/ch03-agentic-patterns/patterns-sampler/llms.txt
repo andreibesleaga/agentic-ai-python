@@ -16,7 +16,7 @@ Chapter 3 (§3.2-3.4) companion example for *Agentic AI Architectures: Multi-Age
 - [src/patterns/](src/patterns/): the eight pattern demos (`p01_five_step_loop.py` … `p08_handoff_swarm.py`), each exporting a `run()` + its mock script + pure helpers
 
 ## Tests
-- [tests/](tests/): offline deterministic suites — `test_llm.py` (seam: MockLlm ordering + drain-raise, `make_llm` selection, pydantic boundary), `test_patterns.py` (one load-bearing invariant per pattern)
+- [tests/](tests/): offline deterministic suites — `test_llm.py` (seam: MockLlm ordering + drain-raise, `make_llm` selection, pydantic boundary), `test_patterns.py` (one load-bearing invariant per pattern, plus the pure helpers)
 - [tests/live/test_smoke.py](tests/live/test_smoke.py): `@pytest.mark.live` — one live call per pattern, shape assertions only
 
 Run offline (default, no key): `uv run python examples/ch03-agentic-patterns/patterns-sampler/src/main.py`

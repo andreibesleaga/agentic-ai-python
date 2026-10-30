@@ -20,11 +20,14 @@ image. An offline run must never look like a diagnosis.
 from __future__ import annotations
 
 import io
+import os
 import re
 from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import TimeoutError as FutureTimeout
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import Any, Protocol
+from typing import Any, Protocol, TypeVar
 
 from domain.types import (
     DISCLAIMER,
@@ -44,6 +47,43 @@ MAX_IMAGE_EDGE = 1024
 #: An ISO-8601 timestamp provider. Injected so no output in this project
 #: depends on the wall clock at assertion time.
 Clock = Callable[[], str]
+
+T = TypeVar("T")
+
+
+# ─── Timeout guard ────────────────────────────────────────────────────────────
+
+DEFAULT_GEMINI_TIMEOUT_MS = 120_000
+
+
+def _timeout_ms_from_env(raw: str | None) -> int:
+    """A positive integer from the environment, else the default (never raises)."""
+    try:
+        value = int(raw or "")
+    except ValueError:
+        return DEFAULT_GEMINI_TIMEOUT_MS
+    return value if value > 0 else DEFAULT_GEMINI_TIMEOUT_MS
+
+
+#: Per-request Gemini timeout (ms). Overridable via GEMINI_TIMEOUT_MS.
+GEMINI_TIMEOUT_MS = _timeout_ms_from_env(os.environ.get("GEMINI_TIMEOUT_MS"))
+
+
+def with_timeout(op: Callable[[], T], ms: int, label: str) -> T:
+    """Run a blocking Gemini call against a wall-clock deadline, so a hung or
+    slow request can never stall the pipeline indefinitely. The sync form of the
+    TypeScript `withTimeout` (`Promise.race` against a timer): the call runs on
+    one worker thread and the caller stops waiting after `ms`. The SDK request
+    also carries `HttpOptions(timeout=...)` (see :class:`GeminiVisionModel`),
+    which cancels it at the network level, so an abandoned call ends too."""
+    pool = ThreadPoolExecutor(max_workers=1)
+    future = pool.submit(op)
+    try:
+        return future.result(timeout=ms / 1000)
+    except FutureTimeout:
+        raise TimeoutError(f"{label} timed out after {ms}ms") from None
+    finally:
+        pool.shutdown(wait=False)
 
 
 def utc_now_iso() -> str:
@@ -253,14 +293,21 @@ class GeminiVisionModel:
 
     live = True
 
-    def __init__(self, api_key: str, model_name: str = DEFAULT_GEMINI_MODEL) -> None:
+    def __init__(
+        self,
+        api_key: str,
+        model_name: str = DEFAULT_GEMINI_MODEL,
+        timeout_ms: int = GEMINI_TIMEOUT_MS,
+    ) -> None:
         from google import genai
         from google.genai import types
 
         self._client = genai.Client(api_key=api_key)
         self._model_name = model_name
+        self._timeout_ms = timeout_ms
         self._config = types.GenerateContentConfig(
-            tools=[types.Tool(google_search=types.GoogleSearch())]
+            tools=[types.Tool(google_search=types.GoogleSearch())],
+            http_options=types.HttpOptions(timeout=timeout_ms),
         )
         self._part_from_bytes = types.Part.from_bytes
 
@@ -269,8 +316,12 @@ class GeminiVisionModel:
         if image is not None:
             contents.append(self._part_from_bytes(data=image.data, mime_type=image.mime_type))
         contents.append(prompt)
-        response = self._client.models.generate_content(
-            model=self._model_name, contents=contents, config=self._config
+        response = with_timeout(
+            lambda: self._client.models.generate_content(
+                model=self._model_name, contents=contents, config=self._config
+            ),
+            self._timeout_ms,
+            "Gemini request",
         )
         return response.text or ""
 

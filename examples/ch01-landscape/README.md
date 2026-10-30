@@ -1,4 +1,4 @@
-# Chapter 1 — The Agentic AI Landscape
+# Chapter 1 — The TypeScript Agentic Landscape
 
 Notes for Chapter 1 of *Agentic AI Architectures: Multi-Agent System Patterns with TypeScript*
 (Python replica). Three contrasting reference implementations, one per architectural shape the

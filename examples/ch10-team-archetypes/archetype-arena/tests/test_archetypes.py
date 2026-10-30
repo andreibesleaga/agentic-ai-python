@@ -6,14 +6,17 @@ Per-archetype invariants (mock-driven, offline, deterministic):
 - blackboard: terminates on an empty board, and hard-stops at max_rounds with
   unclaimed tickets reported
 - hierarchical: routes each ticket to the right specialist given scripted
-  classifications
+  classifications, following the supervisor's category rather than the ticket text
+- the ACI boundary: a stringified priority ("2") is coerced, with no retry
 """
 
 from __future__ import annotations
 
 import asyncio
+import json
 from trace import FakeClock
 
+from agent import make_agent
 from archetypes.blackboard import (
     MAX_ROUNDS,
     blackboard_script,
@@ -30,7 +33,7 @@ from archetypes.hierarchical import hierarchical_script, run_hierarchical
 from archetypes.round_robin import dispatch, round_robin_script, run_round_robin
 from llm import MockLlm
 from metrics import MetricsCollector
-from tickets import TICKETS, Ticket
+from tickets import TICKETS, Ticket, TicketResolution
 
 
 def _clock() -> FakeClock:
@@ -112,6 +115,21 @@ def test_blackboard_hard_stops_at_max_rounds_and_reports_unclaimed() -> None:
 # --- hierarchical ---------------------------------------------------------------
 
 
+def test_hierarchical_routing_follows_the_supervisor_classification_not_the_ticket_text() -> None:
+    # The supervisor deliberately files T1 (a password ticket) as billing.
+    script = [
+        json.dumps({"category": "billing", "priority": 2}),
+        json.dumps(
+            {"ticket_id": "T1", "category": "billing", "priority": 2, "draft_reply": "routed"}
+        ),
+        json.dumps({"approved": True}),
+    ]
+    metrics = MetricsCollector("hierarchical", _clock())
+    result = asyncio.run(run_hierarchical(MockLlm(script), [TICKETS[0]], metrics))
+    assert result.resolutions[0].handled_by == "billing-specialist"
+    assert result.resolutions[0].category == "billing"
+
+
 def test_hierarchical_routes_each_ticket_to_the_matching_specialist() -> None:
     llm = MockLlm(hierarchical_script())
     metrics = MetricsCollector("hierarchical", _clock())
@@ -125,3 +143,18 @@ def test_hierarchical_routes_each_ticket_to_the_matching_specialist() -> None:
     }
     # Supervisor participates in every ticket: classify + QA = 2 coord calls each.
     assert metrics.snapshot().coord_calls == 2 * 4
+
+
+# --- ACI boundary coercion (live-robustness regression) -------------------------
+
+
+def test_a_stringified_priority_passes_the_closed_1_2_3_schema_in_one_call() -> None:
+    # Live models occasionally stringify numeric fields; TicketResolution
+    # coerces a digit-string priority before the Literal[1, 2, 3] check.
+    llm = MockLlm(
+        ['{"ticket_id":"T1","category":"account","priority":"2","draft_reply":"Reset link sent."}']
+    )
+    agent = make_agent("coercion-probe", "irrelevant", llm)
+    result = asyncio.run(agent.ask("resolve T1", TicketResolution))
+    assert result.calls == 1  # no retry needed: coercion handled it
+    assert result.value.priority == 2

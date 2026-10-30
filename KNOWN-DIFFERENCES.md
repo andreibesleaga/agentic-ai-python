@@ -14,16 +14,22 @@ big enough to be worth knowing before you compare a Python file to its TypeScrip
 
 - **Keyless-offline is mandatory here.** Every example runs its full suite *and* its CLI entry point
   with no API keys set: each LLM touchpoint falls back to deterministic output when no key is
-  present, and to the *same* output when a key is present but the call fails. Several TypeScript
-  examples simply exit with an error when a key is missing. Where that changed an exit code it is
-  noted in the example's README (most visibly Chapter 17, which exits 0 offline rather than 1).
-- **Dependencies are lower bounds, not exact pins.** The TypeScript repo pins exact versions so the
-  printed listings stay reproducible. This replica is not print-referenced, so `pyproject.toml`
-  declares `>=` floors and `uv.lock` pins the verified resolution — reproducible today, and
-  `uv lock --upgrade` moves it forward with CI as the safety net.
+  present, and to the *same* output when a key is present but the call fails (except the two
+  samplers, `patterns-sampler` and `archetype-arena`; see the README's Conventions). Several
+  TypeScript examples simply exit with an error when a key is missing. Where that changed an exit
+  code it is noted in the example's README (most visibly Chapter 17, which exits 0 offline rather
+  than 1).
+- **Dependency pins are not tied to the print.** Both repos pin exact versions. The TypeScript pins
+  keep the printed listings reproducible. Here `pyproject.toml` pins every dependency (`==`) to the
+  version `uv.lock` resolves; this replica is not print-referenced, so those pins move with
+  same-major bumps on the `updates` branch.
 - **Frontends are not ported.** No Next.js, React or CopilotKit anywhere. Chapter 1's
   `customer-support` becomes a supervisor-pattern CLI and Chapter 1's `enterprise-risk-auditor`
   becomes a sequential CLI pipeline; both keep the agent logic and drop the delivery stack.
+- **Most chapter-level READMEs are not ported.** The TypeScript repo has one per chapter folder;
+  [examples/README.md](./examples/README.md) lists the four that exist here. The other chapters'
+  notes, including the governance dictionary in the TypeScript
+  `ch17-ethics-alignment-sustainability/README.md`, are in the TypeScript repo and the book.
 - **One pytest process per example.** Examples are import-isolated, so top-level module names
   (`llm.py`, `trace.py`, …) repeat across them and collide in a single process. Run each example's
   suite on its own; CI loops accordingly.
@@ -31,9 +37,11 @@ big enough to be worth knowing before you compare a Python file to its TypeScrip
   the stdlib `types` module is already imported before user code runs, so `from types import X`
   would silently resolve to the standard library. Ports that needed one use a qualified name:
   `a2a_types.py`, `agent_types.py`, `ingestion_types.py`, `state.py`.
-- **Test counts are higher than the TypeScript originals.** Every TypeScript case is ported; the
-  surplus covers the offline-fallback machinery and the injected seams that make it testable
-  (e.g. Chapter 15: 121 tests vs 88; Chapter 17: 167 vs 91; TypeScript `updates` counted 2026-10-30).
+- **Test counts are higher than the TypeScript originals.** Every TypeScript case is ported,
+  except the cases for the delivery stack that the `customer-support` redesign drops (see its
+  README); the surplus covers the offline-fallback machinery and the injected seams that make it
+  testable (e.g. Chapter 15: 121 tests vs 88; Chapter 17: 170 vs 91; TypeScript `updates`
+  counted 2026-10-30).
 
 - **Chapter 2's example goes beyond its upstream original.** In the TypeScript repo
   `ch02-environment` is a monorepo / devcontainer setup whose only runnable part is the small

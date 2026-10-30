@@ -55,7 +55,7 @@ that example's directory and fill in real keys (`.env` is gitignored repo-wide).
 | 9  | [`ch09-distributed-actor-model`](examples/ch09-distributed-actor-model/) | Excluded (`kaiban-distributed` not ported — see README) | Excluded — see README |
 | 10  | [`ch10-team-archetypes`](examples/ch10-team-archetypes/) | `archetype-arena` — hierarchical vs consensus vs round-robin vs blackboard on one ticket batch, with metrics | `openai` via OpenRouter + `pydantic` (zero framework, offline-deterministic mock) |
 | 11  | [`ch11-a2a-protocol`](examples/ch11-a2a-protocol/) | `concierge-vendor` | Python stdlib only (+ optional OpenRouter) |
-| 12  | [`ch12-mcp-protocol`](examples/ch12-mcp-protocol/) | `enterprise-telemetry` | official `mcp` SDK (FastMCP, stdio) |
+| 12  | [`ch12-mcp-protocol`](examples/ch12-mcp-protocol/) | `enterprise-telemetry` | official `mcp` SDK (FastMCP, stdio) (+ optional OpenRouter) |
 | 13  | [`ch13-advanced-agentic`](examples/ch13-advanced-agentic/) | `personal-agent` | `anthropic` + `mcp` (+ optional `python-telegram-bot`) |
 | 14  | [`ch14-observability-testing-economics`](examples/ch14-observability-testing-economics/) | `observable-agent` | `openai` + `anthropic` via OpenRouter + `opentelemetry-sdk` |
 | 15  | [`ch15-governance`](examples/ch15-governance/) | `compliance-proxy` | FastAPI + uvicorn + `pyjwt` + `pyyaml` |
@@ -77,7 +77,7 @@ implementations in both directions**, and their agent-card and SSE payloads comp
 ## Known differences from the TypeScript original
 
 [KNOWN-DIFFERENCES.md](./KNOWN-DIFFERENCES.md) collects the repo-wide divergences (mandatory
-keyless-offline mode, dependency floors instead of exact pins, no ported frontends), the libraries
+keyless-offline mode, dependency pins not tied to the print, no ported frontends), the libraries
 with no Python equivalent, the equivalences that were verified against the TypeScript directly, and
 the handful of deliberate divergences. Per-example detail lives in each example's
 *Simplifications vs the TypeScript version* section.
@@ -86,8 +86,10 @@ the handful of deliberate divergences. Per-example detail lives in each example'
 
 - **Offline-deterministic fallback invariant.** Every example's LLM/API touchpoints go through a
   single `llm`-style module per example: no key set -> deterministic template/fixture output; key
-  present but the call fails -> the same deterministic fallback, never a crash. **Every test suite
-  runs fully keyless and offline by default.**
+  present but the call fails -> the same deterministic fallback, never a crash. The two samplers,
+  `patterns-sampler` and `archetype-arena`, are the exception: as in the TypeScript originals, live
+  mode is opt-in and a failing live call raises. **Every test suite runs fully keyless and offline
+  by default.**
 - **Live e2e is first-class, not an afterthought.** Each example also runs fully end-to-end with
   real provider keys supplied via a local, gitignored `.env` (copy the example's own
   `.env.example`). Live tests are marked with the `live` pytest marker and excluded by default
@@ -110,37 +112,37 @@ the handful of deliberate divergences. Per-example detail lives in each example'
 
 ## Verified toolchain
 
-| Tool | Minimum version | Notes |
-| ---- | ---------------- | ----- |
+| Tool | Version | Notes |
+| ---- | ------- | ----- |
 | Python | 3.11+ | CI matrix runs 3.11, 3.12, 3.13 and 3.14; verified locally on 3.14.5 |
-| [uv](https://docs.astral.sh/uv/) | latest | dependency management + `uv run` task runner |
-| pytest | ≥ 9.1 (via `uv sync`) | `testpaths = ["examples"]`; `live` marker excluded by default |
-| ruff | ≥ 0.15 (via `uv sync`) | lint, `uv run ruff check .` — `E,F,I,UP,B,SIM,RET,C901`, max complexity 10 |
-| mypy | ≥ 2.3 (via `uv sync`) | advisory type-checking, not enforced in CI |
+| [uv](https://docs.astral.sh/uv/) | 0.11.19 (CI pins it) | dependency management + `uv run` task runner |
+| pytest | 9.1.1 (via `uv sync`) | `testpaths = ["examples"]`; `live` marker excluded by default |
+| ruff | 0.17.1 (via `uv sync`) | lint, `uv run ruff check .` — `E,F,I,UP,B,SIM,RET,C901`, max complexity 10 |
+| mypy | 2.4.0 (via `uv sync`) | advisory type-checking, not enforced in CI |
 
-Unlike the print-locked TypeScript repo, dependencies here are declared as **lower bounds**, not
-exact pins: readers should get current, maintained SDKs. `uv.lock` pins the exact set this tree was
-verified against, so a clone reproduces today's build, while `uv lock --upgrade` moves the repo
-forward and CI proves it still passes.
+Dependencies are **pinned exactly** (`==`) in `pyproject.toml` to the versions `uv.lock` resolves,
+so the declared set is the verified set. Updates are same-major bumps, made on the `updates`
+branch.
 
 `uv.lock` is the reproducible surface of this repo: `uv sync --frozen --all-extras --dev` is the
 supported install and gives you exactly the dependency set the counts below were verified against
 (CI installs with `--locked`, which additionally fails if the lockfile has drifted from
-`pyproject.toml`). `uv lock --upgrade` is a maintainer operation, not something a reader needs to
-run. `main` is frozen to the book, like the TypeScript repo; later fixes land on the `updates`
-branch.
+`pyproject.toml`). Changing a pin and running `uv lock` is a maintainer operation, not something a
+reader needs to do. `main` is frozen to the book, like the TypeScript repo; later fixes land on the
+`updates` branch.
 
 CI (`.github/workflows/ci.yml`) runs on every push and pull request to `main` and `updates`,
 every Monday at 06:30 UTC, and on manual dispatch. The `test` job runs on Python 3.11, 3.12, 3.13 and 3.14:
 `uv sync --locked --all-extras --dev`, `uv run ruff check .`, one pytest process per example (an
 example whose suite collects no tests fails the job), then `./scripts/smoke.sh`. The `audit` job
 exports the locked dependency set, extras and the dev group included (`uv export --frozen`), and
-fails on any known vulnerability (`uvx pip-audit --strict`); because the advisory database changes,
-the weekly run can turn red on an unchanged tree.
+fails on any known vulnerability (`uvx pip-audit==2.10.1 --strict`); because the advisory database
+changes, the weekly run can turn red on an unchanged tree.
 
-_Last full verification: 2026-10-21, after a full `uv lock --upgrade`, on Python 3.11 and 3.14 —
-**942 tests pass** across all 18 example suites with **no API keys set** (one pytest process per
-example), `uv run ruff check .` is clean repo-wide, and
+_Last full verification: 2026-10-30, on Python 3.11.15 and 3.14.5 — **960 tests pass** across all
+18 example suites with **no API keys set** (one pytest process per example; 2 more `personal-agent`
+tests cover the no-`telegram`-extra path and skip when the extra is installed, as with
+`--all-extras`), `uv run ruff check .` is clean repo-wide, and
 `./scripts/smoke.sh` runs all 18 CLI entry points to exit 0 with every provider key explicitly
 unset. Live suites (`-m live`) are excluded from that count and from CI; they are run locally
 against real keys._

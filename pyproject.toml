@@ -7,48 +7,46 @@ requires-python = ">=3.11"
 license = { text = "MIT" }
 authors = [{ name = "Andrei Nicolae Besleaga" }]
 
-# Dependencies are declared as lower bounds, not exact pins. This repo is the
-# experimental replica, NOT the print-locked TypeScript companion: readers should
-# get current, maintained versions of every SDK. `uv.lock` pins the exact set that
-# this tree was verified against, so a clone is still reproducible today, while
-# `uv lock --upgrade` moves the whole repo forward and CI proves it still passes.
+# Every dependency (runtime, extras, dev) is pinned exactly (==) to the version
+# that `uv.lock` resolves, so the declared set and the verified set are the same.
+# Updates are same-major bumps, made on the `updates` branch: change the pin here,
+# run `uv lock`, and commit both files together.
 dependencies = [
-    "anthropic>=0.117",
-    "openai>=2.46",
-    "google-genai>=2.13",
+    "anthropic==1.17.0",
+    "openai==3.35.1",
+    "google-genai==2.32.0",
     # mcp stays on the 1.x line: 2.0 renamed FastMCP to MCPServer and changed
-    # the server API, which Chapters 12, 13 and 16 are written against. The
-    # floor is above 1.30.0, the first release past CVE-2026-59951.
-    "mcp>=1.30,<2",
-    "langgraph>=1.2",
-    "langchain-core>=1.5",
-    "fastapi>=0.139",
-    "uvicorn>=0.51",
-    "pydantic>=2.13",
-    "httpx>=0.28",
-    "pyjwt>=2.13",
-    "pyyaml>=6.0",
-    "pillow>=12.3",
-    "python-dotenv>=1.2",
+    # the server API, which Chapters 12, 13 and 16 are written against.
+    # 1.30.0 is the first release past CVE-2026-59951.
+    "mcp==1.30.0",
+    "langgraph==1.2.16",
+    "fastapi==0.156.8",
+    "uvicorn==0.54.0",
+    "pydantic==2.14.1",
+    "httpx==0.28.1",
+    "pyjwt==2.15.1",
+    "pyyaml==6.0.3",
+    "pillow==13.0.0",
+    "python-dotenv==1.2.4",
     # ch14 observable-agent: real OpenTelemetry spans (ConsoleSpanExporter by
     # default). The example guards the import and degrades to a no-op tracer, so
     # it stays green even if this is ever absent.
-    "opentelemetry-sdk>=1.40",
+    "opentelemetry-sdk==1.45.1",
 ]
 
 [project.optional-dependencies]
 # ch13 personal-agent: the Telegram channel. Unset TELEGRAM_BOT_TOKEN (or simply
 # don't install this extra) and the example runs CLI-only.
-telegram = ["python-telegram-bot>=22.6"]
+telegram = ["python-telegram-bot==22.8"]
 # ch14 observable-agent: optional OTLP export when OTEL_EXPORTER_OTLP_ENDPOINT is set.
-otlp = ["opentelemetry-exporter-otlp-proto-http>=1.40"]
+otlp = ["opentelemetry-exporter-otlp-proto-http==1.45.1"]
 
 [dependency-groups]
 dev = [
-    "pytest>=9.1",
-    "pytest-asyncio>=1.4",
-    "ruff>=0.15",
-    "mypy>=2.3",
+    "pytest==9.1.1",
+    "pytest-asyncio==1.4.0",
+    "ruff==0.17.1",
+    "mypy==2.4.0",
 ]
 
 [tool.uv]

@@ -77,6 +77,7 @@ src/
 tests/
 ├── conftest.py
 ├── test_metrics.py
+├── test_agent.py
 ├── test_archetypes.py
 ├── test_compare.py
 └── live/test_smoke.py        # @pytest.mark.live — hierarchical over T1, live
@@ -114,6 +115,8 @@ uv run python examples/ch10-team-archetypes/archetype-arena/src/main.py
 
 With `OPENROUTER_API_KEY` set, `make_llm()` swaps in `OpenRouterLlm` (the `openai` SDK against
 `https://openrouter.ai/api/v1`) — the same code path, same scripts unused, real model calls instead.
+As in the TypeScript original, live mode is opt-in and a failing live call raises: unlike most
+examples in this repo, this sampler does not fall back to its offline script once a key is set.
 
 ## Tests
 
@@ -122,13 +125,15 @@ uv run pytest examples/ch10-team-archetypes/archetype-arena/tests               
 uv run pytest examples/ch10-team-archetypes/archetype-arena/tests -m live         # live suite, requires a real key in .env
 ```
 
-19 offline tests (metrics math with a fake clock; vote counting incl. a 3-way tie routed to the
-moderator; round-robin's deterministic rotation T1..T4 → W1,W2,W3,W1; blackboard terminating both
-on an empty board and via the `max_rounds` hard stop with unclaimed tickets reported; hierarchical
-routing each ticket to the matching specialist; `compare`'s 4-row table with all tickets resolved
-and consensus's ≥3x per-ticket resolution-call cost versus hierarchical). Plus one `@pytest.mark.live`
-smoke test (hierarchical over ticket T1 only), excluded by the root pytest config's default
-`-m "not live"`.
+26 offline tests (metrics math with a fake clock; `MockLlm` ordering, usage estimate and drain
+error; `agent.ask`'s one retry on a schema-invalid reply; vote counting incl. a 3-way tie routed to
+the moderator; round-robin's deterministic rotation T1..T4 → W1,W2,W3,W1; blackboard terminating
+both on an empty board and via the `max_rounds` hard stop with unclaimed tickets reported;
+hierarchical routing each ticket to the specialist the supervisor chose; a stringified priority
+coerced at the boundary; `compare`'s 4-row table with all tickets resolved, consensus's ≥3x
+per-ticket resolution-call cost versus hierarchical, and round-robin's zero coordination calls).
+Plus one `@pytest.mark.live` smoke test (hierarchical over ticket T1 only), excluded by the root
+pytest config's default `-m "not live"`.
 
 ## The metrics table
 

@@ -47,12 +47,9 @@ Run pytest **one example at a time**: examples are import-isolated, so top-level
 `README.md` lists its exact commands, and the toolchain baseline is in the root
 [README](./README.md).
 
-CI runs the same thing. [`ci.yml`](./.github/workflows/ci.yml) installs with
-`uv sync --locked --all-extras --dev` on Python 3.11, 3.12, 3.13 and 3.14, runs `ruff`, one pytest
-process per example and `./scripts/smoke.sh`, and audits the locked dependency set with
-`pip-audit`, on every push and pull request to `main` and `updates`, with no secrets. Live suites
-(`tests/live/`, the `live` marker) are not run in CI; run them locally with real keys in a local
-`.env`, as each example's README describes.
+CI runs the same commands; see [README › Verified toolchain](./README.md#verified-toolchain). Live
+suites (`tests/live/`, the `live` marker) are not run in CI; run them locally with real keys in a
+local `.env`, as each example's README describes.
 
 ## What a good change looks like
 

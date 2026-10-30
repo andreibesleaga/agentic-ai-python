@@ -4,7 +4,7 @@ Chapter 17 — [`Ethics, Alignment, Sustainability`](../../ch17-ethics-alignment
 Python replica of the TypeScript original at
 [`agentic-ai-architectures/examples/ch17-ethics-alignment-sustainability/AgenticMedicalImagingHelper`](https://github.com/andreibesleaga/agentic-ai-architectures/tree/main/examples/ch17-ethics-alignment-sustainability/AgenticMedicalImagingHelper).
 
-Stack: **langgraph** + **langchain-core** (the fan-out / fan-in `StateGraph`), **google-genai**
+Stack: **langgraph** (the fan-out / fan-in `StateGraph`), **google-genai**
 (vision, with Google Search grounding), **Pillow** (resize / encode), **argparse** (CLI) — all
 already root dependencies.
 
@@ -193,6 +193,8 @@ uv run python examples/ch17-ethics-alignment-sustainability/AgenticMedicalImagin
 - `GEMINI_API_KEY` — alternative name for the same key, checked second.
 - `GEMINI_MODEL` — default `gemini-2.5-pro`, the TypeScript original's default. The live suite
   defaults to `gemini-2.5-flash`, which has free-tier quota.
+- `GEMINI_TIMEOUT_MS` — per-request Gemini timeout in milliseconds, default `120000`, as in the
+  TypeScript `updates` branch.
 
 Even with a key set, a provider failure never crashes the run and never leaks the provider's error
 into a report: `FallbackVisionModel` degrades to the same canned text the keyless path produces.
@@ -204,7 +206,8 @@ uv run pytest examples/ch17-ethics-alignment-sustainability/AgenticMedicalImagin
 uv run pytest examples/ch17-ethics-alignment-sustainability/AgenticMedicalImagingHelper/tests/live -m live
 ```
 
-167 offline tests — no key, no network, no clock, no Docker — against the TypeScript suite's 85.
+170 offline tests — no key, no network, no clock, no Docker — against the TypeScript suite's 85
+on the print baseline (91 on `updates`).
 Every TypeScript case is ported; the extra ones cover the Python-specific seams (the `Send`
 ordering guarantee, the zero-image route, the concurrency cap, the camelCase JSON boundary, the
 offline-fallback invariant, and both sides of the fairness window threshold) plus two suites with
@@ -279,7 +282,10 @@ bytes each) — no binaries in the repo. All reports are written under pytest's 
   the port just strips them.
 - **Synchronous throughout.** The TypeScript pipeline is `async`; LangGraph Python runs sync nodes
   in a thread pool for parallel branches, so the fan-out is genuinely concurrent without an
-  `asyncio` layer. The `google-genai` client used here is the synchronous one.
+  `asyncio` layer. The `google-genai` client used here is the synchronous one. So the TypeScript
+  `withTimeout` (a `Promise.race`, on `updates`) becomes `with_timeout`, which waits on a one-worker
+  thread for `GEMINI_TIMEOUT_MS`. It wraps the one transport call all three operations share, and a
+  timeout degrades to the offline text through `FallbackVisionModel`, like any provider failure.
 - **A zero-argument demo mode.** `main.py` with no arguments generates two synthetic series in a
   temp workspace and runs the pipeline offline, so the example satisfies the repo's
   "runs keyless, exits 0" rule without needing an `input/` directory checked in. It is *always*
