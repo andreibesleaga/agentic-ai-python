@@ -33,7 +33,7 @@ big enough to be worth knowing before you compare a Python file to its TypeScrip
   `a2a_types.py`, `agent_types.py`, `ingestion_types.py`, `state.py`.
 - **Test counts are higher than the TypeScript originals.** Every TypeScript case is ported; the
   surplus covers the offline-fallback machinery and the injected seams that make it testable
-  (e.g. Chapter 15: 121 tests vs 84; Chapter 17: 167 vs 85).
+  (e.g. Chapter 15: 121 tests vs 88; Chapter 17: 167 vs 91; TypeScript `updates` counted 2026-10-30).
 
 - **Chapter 2's example goes beyond its upstream original.** In the TypeScript repo
   `ch02-environment` is a monorepo / devcontainer setup whose only runnable part is the small
