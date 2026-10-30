@@ -4,7 +4,7 @@
 > [`agentic-ai-architectures`](https://github.com/andreibesleaga/agentic-ai-architectures)**,
 > the companion code for the Wiley book
 > [*Agentic AI Architectures: Multi-Agent System Patterns with TypeScript*](https://agenticsystempatterns.com)
-> (2026) by Andrei Besleaga.
+> (2026) by Andrei N. Besleaga.
 >
 > The printed book's code is TypeScript; this repo re-implements the same patterns and examples in
 > Python so the concepts can be studied and reused outside the TS/JS ecosystem. It is **not**
@@ -70,9 +70,8 @@ in the TypeScript repo ships code here, with its own README, `docs/PRODUCT.md`, 
 
 Each port aims at behavioural fidelity to the TypeScript original — same module split, same
 constants, same prompts, same test cases — with deviations listed explicitly in every example's
-*Simplifications vs the TypeScript version* section. Where a port could be checked against the
-original directly it was: Chapter 11's A2A vendor and concierge were run **against the TypeScript
-implementations in both directions**, and their agent-card and SSE payloads compared byte-for-byte.
+*Simplifications vs the TypeScript version* section. The equivalences that were checked
+against the TypeScript original directly are listed in [KNOWN-DIFFERENCES.md](./KNOWN-DIFFERENCES.md).
 
 ## Known differences from the TypeScript original
 
