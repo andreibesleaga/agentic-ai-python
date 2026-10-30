@@ -9,8 +9,8 @@
 A propose-validate-score-execute-reflect loop that gates every model proposal through a System-2
 typed validator + meta-cognitive scorer before any tool fires, and writes failure trajectories into
 the Ch6 Experience Buffer. Implements the §7.6.2 *Soft Symbolic Control* pattern with the §7.8
-four-step deliberation cycle, plus the §6.4.2 reflection-augmented persistence — about 175 lines of
-Python in `loop.py` plus a scripted/LLM proposer, a mock toolset, and a vendored copy of the Ch6
+four-step deliberation cycle, plus the §6.4.2 reflection-augmented persistence — about 120 lines of
+code in `loop.py` plus a scripted/LLM proposer, a mock toolset, and a vendored copy of the Ch6
 buffer. Zero new dependencies: `pydantic` (schemas) and `httpx` (the OpenRouter call) are already
 repo root dependencies.
 

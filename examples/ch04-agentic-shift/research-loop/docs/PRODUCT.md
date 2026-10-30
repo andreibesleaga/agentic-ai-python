@@ -10,7 +10,7 @@
 A minimal autonomous ReAct loop — Think → Act → Observe — built on the Anthropic Messages API
 with file-based checkpointing. Demonstrates the **agentic shift** itself: a fixed classical
 pipeline replaced by a model-driven loop that decides when to call tools, when to stop, and how
-to recover after a crash. About 250 lines of Python across `loop.py` (~150), `llm.py`,
+to recover after a crash. About 360 lines of code across `loop.py` (~125), `llm.py`,
 `tools.py`, `checkpoint.py`.
 
 ## 2. PRD — Product Requirements

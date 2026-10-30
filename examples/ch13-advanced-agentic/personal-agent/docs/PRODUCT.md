@@ -15,8 +15,8 @@ un-approved senders, **per-run budget** caps (tokens / iterations / wall-clock),
 runs a scripted two-turn stub, so tests and demos work with no credentials — while still
 spawning a real MCP server subprocess and reading real files through it.
 
-About 1 050 lines of Python across twelve `src/` modules, the largest of which
-(`orchestrator.py`) is ~200 lines.
+About 900 lines of code across twelve `src/` modules (1,527 counting comments and blank
+lines); `orchestrator.py` is ~155 lines of code.
 
 ## 2. PRD — Product Requirements
 

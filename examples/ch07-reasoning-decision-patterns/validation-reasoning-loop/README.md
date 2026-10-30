@@ -6,7 +6,7 @@ Chapter 7 §7.11 — [`Reasoning and Decision Patterns`](../../ch07-reasoning-de
 The loop runs the §7.8 flow: **propose → validate → score → execute → reflect**. The validator
 (§7.6.2 Soft Symbolic Control) gates every plan before any tool fires. Rejections force the proposer
 to try again, up to a fixed cap. Failures land in the Ch 6 Experience Buffer with a verbalized
-reflection attached. ~330 lines of Python, zero new dependencies (`pydantic` and `httpx` are already
+reflection attached. ~410 lines of code (including the vendored buffer), zero new dependencies (`pydantic` and `httpx` are already
 repo root dependencies).
 
 ## Product design

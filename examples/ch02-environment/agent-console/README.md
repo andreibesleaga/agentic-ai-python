@@ -85,7 +85,7 @@ machine running it, and never opens a real socket.
   analogue** and are dropped — there is no `pnpm-workspace.yaml` equivalent per example. In
   their place, this port adds the `python-version`, `uv`, and env-var/connectivity **checks**
   the TS version didn't have (it only *rendered* already-resolved values; it didn't check
-  anything) — see the plan spec's "env-check CLI" framing for why.
+  anything).
 - **The optional connectivity probe is new relative to the TS `environment-report.ts`** (which
   never made a network call) but mirrors what `scripts/pull-models.sh` assumes is already true
   (an Ollama daemon answering on `:11434`) — made explicit and testable here via an injectable

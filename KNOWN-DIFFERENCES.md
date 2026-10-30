@@ -47,7 +47,7 @@ big enough to be worth knowing before you compare a Python file to its TypeScrip
 
 | TypeScript | Python | Consequence |
 |---|---|---|
-| KaibanJS (Chapter 8) | none | The kanban framework is re-implemented from scratch (~270 lines): same statuses, same `{taskResult:taskN}` interpolation, same BLOCKED → validate → resume cycle. The offline fake demonstrates **board mechanics, not extraction quality** — the README says so explicitly. |
+| KaibanJS (Chapter 8) | none | The kanban framework is re-implemented from scratch (~150 lines of code, 272 with comments and blank lines): same statuses, same `{taskResult:taskN}` interpolation, same BLOCKED → validate → resume cycle. The offline fake demonstrates **board mechanics, not extraction quality** — the README says so explicitly. |
 | LangGraph.js (Chapter 17) | `langgraph` | Strong parity. `Send` fan-out and fan-in are faithful; the state schema is kept minimal (list-append reducers only) because `Send` semantics differ slightly between the two. |
 | Vercel AI SDK `generateObject` / `embed` | `openai` + `pydantic` | JSON-schema response format plus validation at the boundary. |
 | `bun:sqlite` / `better-sqlite3` | stdlib `sqlite3` | No behavioural difference for these examples. |
