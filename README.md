@@ -139,9 +139,10 @@ exports the locked dependency set, extras and the dev group included (`uv export
 fails on any known vulnerability (`uvx pip-audit==2.10.1 --strict`); because the advisory database
 changes, the weekly run can turn red on an unchanged tree.
 
-_Last full verification: 2026-10-21, after a full `uv lock --upgrade`, on Python 3.11 and 3.14 —
-**942 tests pass** across all 18 example suites with **no API keys set** (one pytest process per
-example), `uv run ruff check .` is clean repo-wide, and
+_Last full verification: 2026-10-30, on Python 3.11.15 and 3.14.5 — **960 tests pass** across all
+18 example suites with **no API keys set** (one pytest process per example; 2 more `personal-agent`
+tests cover the no-`telegram`-extra path and skip when the extra is installed, as with
+`--all-extras`), `uv run ruff check .` is clean repo-wide, and
 `./scripts/smoke.sh` runs all 18 CLI entry points to exit 0 with every provider key explicitly
 unset. Live suites (`-m live`) are excluded from that count and from CI; they are run locally
 against real keys._
