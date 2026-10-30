@@ -13,7 +13,7 @@ The archetype table, the shared workload rationale, and the run/test instruction
 - **Audience.** A reader of Chapter 10 comparing team topologies hands-on; the production target is any Python service picking a coordination pattern for an LLM-backed ticket triage workload.
 - **Goals.** Run the same four support tickets through all four archetypes; make each archetype's coordination-vs-resolution cost visible in one metrics table; keep the whole thing offline-deterministic by default; stay a faithful, idiomatic-Python port of the TypeScript original.
 - **Non-goals.** Multi-trial statistical averaging, a strictly-sequential workload, and an LLM-as-judge quality pass — all named as the extension path to the full §10.5 protocol, not built here.
-- **Acceptance criteria.** (a) all four archetypes resolve all four tickets offline against `MockLlm`; (b) the metrics table reports wall ms / LLM calls / coordination calls / tokens / tickets resolved per archetype; (c) 19 offline tests pass without an API key via `MockLlm` + a fake `Clock`; (d) the same `run(llm, tickets, metrics)` call shape works unmodified against a live `OpenRouterLlm`.
+- **Acceptance criteria.** (a) all four archetypes resolve all four tickets offline against `MockLlm`; (b) the metrics table reports wall ms / LLM calls / coordination calls / tokens / tickets resolved per archetype; (c) 26 offline tests pass without an API key via `MockLlm` + a fake `Clock`; (d) the same `run(llm, tickets, metrics)` call shape works unmodified against a live `OpenRouterLlm`.
 
 ## 3. SPEC — Functional & Non-Functional
 
@@ -50,7 +50,7 @@ The archetype table, the shared workload rationale, and the run/test instruction
    - Given `MetricsCollector.record()` tags every call as coordination or resolution, when a run finishes, coordination calls and resolution calls (`llm_calls - coord_calls`) are both in the snapshot.
 
 3. *As a test author, I want every archetype fully exercisable offline so that CI never depends on a live model or the wall clock.*
-   - Given `MockLlm` is a deterministic ordered script and tests inject a fake `Clock`, when `pytest examples/ch10-team-archetypes/archetype-arena/tests` runs (default `-m "not live"`), all 19 offline archetype/compare/metrics assertions pass with zero network calls.
+   - Given `MockLlm` is a deterministic ordered script and tests inject a fake `Clock`, when `pytest examples/ch10-team-archetypes/archetype-arena/tests` runs (default `-m "not live"`), all 26 offline agent/archetype/compare/metrics tests pass with zero network calls.
 
 4. *As a developer extending this to a live run, I want the exact same code path to work against a real model so that "offline vs live" is a config flip, not a rewrite.*
    - Given `OPENROUTER_API_KEY` is set in `.env`, when `make_llm()` is called, it returns an `OpenRouterLlm` instead of a `MockLlm` and every archetype's `run()` call shape is unchanged.
@@ -85,7 +85,7 @@ Identical topology to the TypeScript original (this is a faithful port) — see 
 | The shared workload + output contract | `src/tickets.py` — `TICKETS`, `TicketResolution` |
 | The §10.5 comparison protocol substrate | `src/compare.py` |
 | CLI entry / trace | `src/main.py`, `src/trace.py` |
-| Acceptance harness | `tests/test_{archetypes,compare,metrics}.py`, `tests/live/test_smoke.py`, `tests/conftest.py` |
+| Acceptance harness | `tests/test_{agent,archetypes,compare,metrics}.py`, `tests/live/test_smoke.py`, `tests/conftest.py` |
 
 ## 7. Summary
 

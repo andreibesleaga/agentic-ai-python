@@ -23,7 +23,7 @@ Chapter 10 (§10.4/§10.5) companion example for *Agentic AI Architectures: Mult
 - [src/trace.py](src/trace.py): aligned trace printer + injectable `Clock`
 
 ## Tests
-- [tests/](tests/): 19 offline deterministic tests — metrics, archetypes (vote counting, rotation, bid termination), compare
+- [tests/](tests/): 26 offline deterministic tests — metrics, agent and LLM seam, archetypes (vote counting, rotation, bid termination, routing, priority coercion), compare
 - [tests/live/test_smoke.py](tests/live/test_smoke.py): `@pytest.mark.live` — hierarchical over ticket T1, live
 
 Run offline (default, no key): `uv run python examples/ch10-team-archetypes/archetype-arena/src/main.py`

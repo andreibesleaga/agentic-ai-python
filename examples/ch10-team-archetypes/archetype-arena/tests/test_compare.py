@@ -44,3 +44,11 @@ def test_runs_tuple_lists_all_four_archetypes_in_report_order() -> None:
         "round-robin",
         "blackboard",
     ]
+
+
+def test_round_robin_has_zero_coordination_calls_hierarchical_and_blackboard_have_many() -> None:
+    results = asyncio.run(run_compare())
+    by_name = {m.archetype: m for m in results}
+    assert by_name["round-robin"].coord_calls == 0
+    assert by_name["hierarchical"].coord_calls > 0
+    assert by_name["blackboard"].coord_calls > 0
