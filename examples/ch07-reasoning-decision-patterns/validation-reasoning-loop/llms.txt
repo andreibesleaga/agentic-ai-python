@@ -12,13 +12,13 @@ Chapter 7 (§7.11) companion example for *Agentic AI Architectures: Multi-Agent 
 ## Source
 - [src/buffer.py](src/buffer.py): vendored, byte-identical copy of `ch06-memory-patterns/experience-buffer/src/buffer.py`
 - [src/loop.py](src/loop.py): `Step`/`Plan` schemas, `validate()`, `score()`, `run_reasoning_loop()`
-- [src/propose.py](src/propose.py): 3 scripted plans + `make_scripted_proposer()` + `llm_propose()`
+- [src/propose.py](src/propose.py): 3 scripted plans + `make_scripted_proposer()` + `make_llm_proposer()`
 - [src/llm.py](src/llm.py): the OpenRouter seam (via `httpx`) and its offline-fallback invariant
 - [src/tools.py](src/tools.py): mock toolset — search / validate-evidence / draft / execute / boom
 - [src/main.py](src/main.py): CLI demo
 
 ## Tests
-- [tests/](tests/): 10 offline deterministic tests — loop (ported case-for-case from `loop.test.ts`), llm seam
+- [tests/](tests/): 14 offline deterministic tests — loop and proposer (ported case-for-case from `loop.test.ts` and `propose.test.ts`), llm seam
 - [tests/live/test_smoke.py](tests/live/test_smoke.py): `@pytest.mark.live` — one real OpenRouter call, excluded by default
 
 Run offline (default, no key): `uv run python examples/ch07-reasoning-decision-patterns/validation-reasoning-loop/src/main.py`

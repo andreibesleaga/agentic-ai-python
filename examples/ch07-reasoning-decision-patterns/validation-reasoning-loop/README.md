@@ -17,7 +17,7 @@ See [`docs/PRODUCT.md`](./docs/PRODUCT.md) for the unified PRD / SPEC / user sto
 
 | Primitive | Where to find it |
 | --------- | ---------------- |
-| **System-1 hypothesis generation** | `src/propose.py` — `llm_propose` / `make_scripted_proposer` |
+| **System-1 hypothesis generation** | `src/propose.py` — `make_llm_proposer` / `make_scripted_proposer` |
 | **System-2 constraint validation** (Soft Symbolic Control, §7.6.2) | `src/loop.py` → `validate()` |
 | **Meta-cognitive scoring** (§7.8 step 4) | `src/loop.py` → `score()` |
 | **Async execution with per-step error capture** | `src/loop.py` → the `try/except` inside `run_reasoning_loop` |
@@ -30,13 +30,14 @@ See [`docs/PRODUCT.md`](./docs/PRODUCT.md) for the unified PRD / SPEC / user sto
 src/
 ├── buffer.py     # VENDORED, byte-identical copy of ch06 experience-buffer/src/buffer.py
 ├── loop.py       # Step/Plan schemas, validate(), score(), run_reasoning_loop()
-├── propose.py    # the 3 scripted plans + make_scripted_proposer() + llm_propose()
+├── propose.py    # the 3 scripted plans + make_scripted_proposer() + make_llm_proposer()
 ├── llm.py        # the OpenRouter seam and its offline-fallback invariant
 ├── tools.py      # mock toolset: search / validate-evidence / draft / execute / boom
 └── main.py       # CLI demo
 tests/
 ├── conftest.py     # puts src/ on sys.path for import-without-install
 ├── test_loop.py    # the full port of the TypeScript loop.test.ts, case for case
+├── test_propose.py # port of the TypeScript propose.test.ts: the proposer's stateful fallback
 ├── test_llm.py     # the seam's offline-fallback invariant (no TypeScript counterpart)
 └── live/
     └── test_smoke.py  # @pytest.mark.live — one real OpenRouter call, excluded by default
@@ -106,7 +107,8 @@ uv run python examples/ch07-reasoning-decision-patterns/validation-reasoning-loo
 | `OPENROUTER_MODEL` | no | `anthropic/claude-haiku-4.5` | Overrides the model the proposer uses (same default as the TypeScript original). |
 
 Any failure of the live call — missing key, non-2xx, timeout, unparseable JSON — falls back to the
-identical scripted proposer. The loop never crashes because a provider was unreachable, and no
+identical scripted proposer. One scripted proposer lives for the whole run, so the fallback still
+converges in 3 iterations. The loop never crashes because a provider was unreachable, and no
 provider error leaks into the reasoning trace.
 
 ## Test
@@ -120,7 +122,8 @@ OPENROUTER_API_KEY=sk-or-... uv run pytest -m live \
     examples/ch07-reasoning-decision-patterns/validation-reasoning-loop/tests/live -q
 ```
 
-10 offline tests (6 ported from `loop.test.ts` + 4 seam tests), 2 live tests deselected by default.
+14 offline tests (6 ported from `loop.test.ts`, 4 from `propose.test.ts`, 4 seam tests), 2 live tests
+deselected by default.
 
 ### Acceptance criteria (Table 7-4)
 

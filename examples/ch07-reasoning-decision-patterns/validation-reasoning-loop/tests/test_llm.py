@@ -15,7 +15,7 @@ from typing import Any
 import httpx
 import llm
 import pytest
-from propose import SCRIPTED_PLANS, llm_propose
+from propose import SCRIPTED_PLANS, make_llm_proposer
 
 
 def test_no_key_means_not_live_and_no_call(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -45,12 +45,14 @@ def test_provider_failure_degrades_to_none_instead_of_raising(
     assert asyncio.run(llm.complete_json("sys", "user")) is None
 
 
-def test_llm_propose_falls_back_to_the_scripted_plan(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_llm_proposer_falls_back_to_the_scripted_plans(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
-    plan = asyncio.run(llm_propose("test goal"))
+    propose = make_llm_proposer()
+    plan = asyncio.run(propose("test goal"))
     assert plan == SCRIPTED_PLANS[0]
 
-    # Same result when a key IS set but the provider errors out.
+    # A key IS set but the provider errors out: the SAME proposer's fallback
+    # advances to the next scripted plan, so the loop still converges.
     monkeypatch.setenv("OPENROUTER_API_KEY", "sk-or-test")
 
     async def boom(*args: Any, **kwargs: Any) -> Any:
@@ -59,5 +61,5 @@ def test_llm_propose_falls_back_to_the_scripted_plan(monkeypatch: pytest.MonkeyP
     monkeypatch.setattr(httpx.AsyncClient, "post", boom)
     from loop import Rejection
 
-    plan_after_error = asyncio.run(llm_propose("test goal", Rejection(reason="schema-invalid")))
-    assert plan_after_error == SCRIPTED_PLANS[0]
+    plan_after_error = asyncio.run(propose("test goal", Rejection(reason="schema-invalid")))
+    assert plan_after_error == SCRIPTED_PLANS[1]

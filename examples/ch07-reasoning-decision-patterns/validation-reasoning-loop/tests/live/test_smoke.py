@@ -17,7 +17,7 @@ import llm
 import pytest
 from buffer import ExperienceBuffer
 from loop import LoopContext, run_reasoning_loop
-from propose import llm_propose
+from propose import make_llm_proposer
 from tools import REQUIRED_TOOLS, dispatch
 
 pytestmark = pytest.mark.live
@@ -27,7 +27,7 @@ GOAL = "Draft a one-paragraph briefing about the Vienna Convention."
 
 def test_llm_proposer_returns_a_plan_shaped_object() -> None:
     assert llm.is_live(), "OPENROUTER_API_KEY must be set for live smoke tests"
-    candidate = asyncio.run(llm_propose(GOAL))
+    candidate = asyncio.run(make_llm_proposer()(GOAL))
     assert isinstance(candidate, dict)
     assert "steps" in candidate  # shape only - model quality is not asserted
 
@@ -40,7 +40,7 @@ def test_loop_runs_end_to_end_against_a_live_proposer() -> None:
         run_reasoning_loop(
             GOAL,
             LoopContext(
-                propose=llm_propose,
+                propose=make_llm_proposer(),
                 dispatch=dispatch,
                 buffer=buffer,
                 required=list(REQUIRED_TOOLS),

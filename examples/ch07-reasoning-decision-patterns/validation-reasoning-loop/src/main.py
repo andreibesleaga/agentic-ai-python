@@ -23,7 +23,7 @@ from pathlib import Path
 from buffer import ExperienceBuffer
 from llm import is_live
 from loop import LoopContext, run_reasoning_loop
-from propose import llm_propose, make_scripted_proposer
+from propose import make_llm_proposer, make_scripted_proposer
 from tools import REQUIRED_TOOLS, dispatch
 
 DEFAULT_GOAL = "Draft a one-paragraph briefing about the Vienna Convention."
@@ -37,7 +37,7 @@ async def main(argv: list[str]) -> int:
     buffer = ExperienceBuffer(64, directory / "buffer.json", rng=random.Random(SEED))
 
     use_llm = is_live()
-    proposer = llm_propose if use_llm else make_scripted_proposer()
+    proposer = make_llm_proposer() if use_llm else make_scripted_proposer()
     mode = "OpenRouter LLM" if use_llm else "scripted (no API key)"
     print(f"\nValidation Reasoning Loop - proposer: {mode}\n")
     print(f"Goal: {goal}\n")

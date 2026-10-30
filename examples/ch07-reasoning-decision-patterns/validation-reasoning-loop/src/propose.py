@@ -75,30 +75,32 @@ def make_scripted_proposer() -> Proposer:
     return propose
 
 
-async def llm_propose(
-    goal: str,
-    prior: Rejection | None = None,
-    *,
-    api_key: str | None = None,
-    model: str | None = None,
-) -> Any:
-    """Live proposer. Falls back to the scripted proposer with no key, on any
-    provider error (handled inside `llm.complete_json`), and on unparseable JSON."""
-    prior_note = (
-        "This is your first attempt."
-        if prior is None
-        else (
-            f"Your previous plan was rejected: {prior.reason}"
-            + (f" (step {prior.offending_step_id})" if prior.offending_step_id else "")
-            + ". Fix it."
-        )
-    )
-    user = f"Goal: {goal}\n{prior_note}\nReturn ONLY the JSON, no prose."
+def make_llm_proposer(*, api_key: str | None = None, model: str | None = None) -> Proposer:
+    """The LLM-backed proposer. It holds ONE scripted fallback for its whole
+    lifetime, so every fallback (no key, provider error such as a retired model
+    ID, unparseable reply, network error) advances the same invalid -> low-score
+    -> valid sequence and the loop still converges in 3 iterations. Create one
+    proposer per loop run, as with TypeScript `makeLlmProposer`."""
+    fallback = make_scripted_proposer()
 
-    text = await complete_json(SYSTEM_PROMPT, user, key=api_key, model=model)
-    if text is None:
-        return await make_scripted_proposer()(goal, prior)
-    try:
-        return json.loads(text)
-    except json.JSONDecodeError:
-        return await make_scripted_proposer()(goal, prior)
+    async def propose(goal: str, prior: Rejection | None = None) -> Any:
+        prior_note = (
+            "This is your first attempt."
+            if prior is None
+            else (
+                f"Your previous plan was rejected: {prior.reason}"
+                + (f" (step {prior.offending_step_id})" if prior.offending_step_id else "")
+                + ". Fix it."
+            )
+        )
+        user = f"Goal: {goal}\n{prior_note}\nReturn ONLY the JSON, no prose."
+
+        text = await complete_json(SYSTEM_PROMPT, user, key=api_key, model=model)
+        if text is None:
+            return await fallback(goal, prior)
+        try:
+            return json.loads(text)
+        except json.JSONDecodeError:
+            return await fallback(goal, prior)
+
+    return propose
