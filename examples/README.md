@@ -68,12 +68,7 @@ uv run pytest examples/<ch>/<example>/tests -m live         # live — needs rea
   byte-identical copy of Chapter 6's `experience-buffer` into its own `src/buffer.py` (verified
   identical, not merely intended to be), matching the TypeScript original's approach, so each
   example stays self-contained.
-- A module named `types.py` is impossible here: each example puts its own `src/` on `sys.path`, and
-  the stdlib `types` module is already imported before user code runs, so `from types import X`
-  would silently resolve to the standard library. Ports that needed one use a qualified name
-  instead (`a2a_types.py`, `agent_types.py`, `ingestion_types.py`, `state.py`).
 
 ## License
 
-MIT — see [LICENSE](../LICENSE). Sub-projects that carry their own LICENSE file override this one
-for code in that folder (none currently do).
+MIT — see [LICENSE](../LICENSE).
