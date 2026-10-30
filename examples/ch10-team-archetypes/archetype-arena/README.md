@@ -115,6 +115,8 @@ uv run python examples/ch10-team-archetypes/archetype-arena/src/main.py
 
 With `OPENROUTER_API_KEY` set, `make_llm()` swaps in `OpenRouterLlm` (the `openai` SDK against
 `https://openrouter.ai/api/v1`) — the same code path, same scripts unused, real model calls instead.
+As in the TypeScript original, live mode is opt-in and a failing live call raises: unlike most
+examples in this repo, this sampler does not fall back to its offline script once a key is set.
 
 ## Tests
 
@@ -129,9 +131,9 @@ the moderator; round-robin's deterministic rotation T1..T4 → W1,W2,W3,W1; blac
 both on an empty board and via the `max_rounds` hard stop with unclaimed tickets reported;
 hierarchical routing each ticket to the specialist the supervisor chose; a stringified priority
 coerced at the boundary; `compare`'s 4-row table with all tickets resolved, consensus's ≥3x
-per-ticket resolution-call cost versus hierarchical, and round-robin's zero coordination calls). Plus one `@pytest.mark.live`
-smoke test (hierarchical over ticket T1 only), excluded by the root pytest config's default
-`-m "not live"`.
+per-ticket resolution-call cost versus hierarchical, and round-robin's zero coordination calls).
+Plus one `@pytest.mark.live` smoke test (hierarchical over ticket T1 only), excluded by the root
+pytest config's default `-m "not live"`.
 
 ## The metrics table
 

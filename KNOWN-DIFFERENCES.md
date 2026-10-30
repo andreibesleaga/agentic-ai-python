@@ -14,8 +14,9 @@ big enough to be worth knowing before you compare a Python file to its TypeScrip
 
 - **Keyless-offline is mandatory here.** Every example runs its full suite *and* its CLI entry point
   with no API keys set: each LLM touchpoint falls back to deterministic output when no key is
-  present, and to the *same* output when a key is present but the call fails. Several TypeScript
-  examples simply exit with an error when a key is missing. Where that changed an exit code it is
+  present, and to the *same* output when a key is present but the call fails (except the two
+  samplers, `patterns-sampler` and `archetype-arena`; see the README's Conventions). Several
+  TypeScript examples simply exit with an error when a key is missing. Where that changed an exit code it is
   noted in the example's README (most visibly Chapter 17, which exits 0 offline rather than 1).
 - **Dependency pins are not tied to the print.** Both repos pin exact versions. The TypeScript pins
   keep the printed listings reproducible. Here `pyproject.toml` pins every dependency (`==`) to the

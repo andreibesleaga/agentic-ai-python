@@ -86,8 +86,10 @@ the handful of deliberate divergences. Per-example detail lives in each example'
 
 - **Offline-deterministic fallback invariant.** Every example's LLM/API touchpoints go through a
   single `llm`-style module per example: no key set -> deterministic template/fixture output; key
-  present but the call fails -> the same deterministic fallback, never a crash. **Every test suite
-  runs fully keyless and offline by default.**
+  present but the call fails -> the same deterministic fallback, never a crash. The two samplers,
+  `patterns-sampler` and `archetype-arena`, are the exception: as in the TypeScript originals, live
+  mode is opt-in and a failing live call raises. **Every test suite runs fully keyless and offline
+  by default.**
 - **Live e2e is first-class, not an afterthought.** Each example also runs fully end-to-end with
   real provider keys supplied via a local, gitignored `.env` (copy the example's own
   `.env.example`). Live tests are marked with the `live` pytest marker and excluded by default

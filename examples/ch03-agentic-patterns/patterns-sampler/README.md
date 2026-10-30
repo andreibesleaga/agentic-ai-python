@@ -86,6 +86,8 @@ uv run python examples/ch03-agentic-patterns/patterns-sampler/src/main.py
 
 The identical demo code now calls OpenRouter for real; `OPENROUTER_MODEL`,
 `OPENROUTER_MODEL_SMALL`, and `OPENROUTER_MODEL_FRONTIER` override the default model tiers.
+As in the TypeScript original, live mode is opt-in and a failing live call raises: unlike most
+examples in this repo, this sampler does not fall back to its offline script once a key is set.
 
 ## Tests
 
