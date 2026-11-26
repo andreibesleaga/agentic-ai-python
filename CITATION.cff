@@ -1,0 +1,43 @@
+cff-version: 1.2.0
+title: >-
+  Agentic AI Architectures: Multi-Agent System Patterns with TypeScript —
+  experimental Python port of the companion code
+message: >-
+  If you use this code, please cite the book it accompanies
+  (see preferred-citation below).
+type: software
+authors:
+  - family-names: Besleaga
+    given-names: Andrei Nicolae
+    alias: andreibesleaga
+repository-code: 'https://github.com/andreibesleaga/agentic-ai-python'
+url: 'https://agenticaiarchitectures.com'
+abstract: >-
+  Experimental Python port of the companion code for the book "Agentic AI
+  Architectures: Multi-Agent System Patterns with TypeScript". It re-implements
+  the book's example projects in Python, one or more per chapter, covering
+  agentic patterns, memory and reasoning loops, team archetypes, the Agent2Agent
+  and MCP protocols, observability, governance, and ethics. Every project runs
+  offline and deterministically with no API keys.
+keywords:
+  - agentic-ai
+  - multi-agent-systems
+  - python
+  - llm
+  - ai-agents
+  - design-patterns
+  - model-context-protocol
+  - agent2agent
+license: MIT
+version: 1.0.0
+date-released: '2026-12-02'
+preferred-citation:
+  type: book
+  title: 'Agentic AI Architectures: Multi-Agent System Patterns with TypeScript'
+  authors:
+    - family-names: Besleaga
+      given-names: Andrei Nicolae
+  publisher:
+    name: Wiley
+  year: 2026
+  isbn: "9781394462698"

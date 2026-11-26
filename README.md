@@ -3,7 +3,7 @@
 > **This repository is the experimental Python translation of
 > [`agentic-ai-architectures`](https://github.com/andreibesleaga/agentic-ai-architectures)**,
 > the companion code for the Wiley book
-> [*Agentic AI Architectures: Multi-Agent System Patterns with TypeScript*](https://agenticsystempatterns.com)
+> [*Agentic AI Architectures: Multi-Agent System Patterns with TypeScript*](https://agenticaiarchitectures.com)
 > (2026) by Andrei N. Besleaga.
 >
 > The printed book's code is TypeScript; this repo re-implements the same patterns and examples in
@@ -72,6 +72,7 @@ Each port aims at behavioural fidelity to the TypeScript original — same modul
 constants, same prompts, same test cases — with deviations listed explicitly in every example's
 *Simplifications vs the TypeScript version* section. The equivalences that were checked
 against the TypeScript original directly are listed in [KNOWN-DIFFERENCES.md](./KNOWN-DIFFERENCES.md).
+Release history: [CHANGELOG.md](./CHANGELOG.md).
 
 ## Known differences from the TypeScript original
 
@@ -127,16 +128,22 @@ branch.
 supported install and gives you exactly the dependency set the counts below were verified against
 (CI installs with `--locked`, which additionally fails if the lockfile has drifted from
 `pyproject.toml`). Changing a pin and running `uv lock` is a maintainer operation, not something a
-reader needs to do. `main` is frozen to the book, like the TypeScript repo; later fixes land on the
-`updates` branch.
+reader needs to do. `main` is the released state (tag `v1.0.0`, 2 Dec 2026) and is locked; it moves
+only by a fast-forward from `updates` when an erratum is released. All pull requests target `updates`.
 
-CI (`.github/workflows/ci.yml`) runs on every push and pull request to `main` and `updates`,
-every Monday at 06:30 UTC, and on manual dispatch. The `test` job runs on Python 3.11, 3.12, 3.13 and 3.14:
+CI (`.github/workflows/ci.yml`) runs on every push and pull request to `updates` and on
+manual dispatch. The `test` job runs on Python 3.11, 3.12, 3.13 and 3.14:
 `uv sync --locked --all-extras --dev`, `uv run ruff check .`, one pytest process per example (an
 example whose suite collects no tests fails the job), then `./scripts/smoke.sh`. The `audit` job
 exports the locked dependency set, extras and the dev group included (`uv export --frozen`), and
 fails on any known vulnerability (`uvx pip-audit==2.10.1 --strict`); because the advisory database
-changes, the weekly run can turn red on an unchanged tree.
+changes, a run can turn red on an unchanged tree.
+
+Every Monday Dependabot opens one grouped pull request against `updates` per ecosystem (`uv`, same
+major only, and GitHub Actions; releases at least 7 days old), and
+`.github/workflows/weekly.yml` starts that CI workflow on `updates`. A failed weekly run opens an
+issue assigned to the maintainer; a later green run closes it. `main` is locked, so both files are
+read from `main`.
 
 _Last full verification: 2026-10-30, on Python 3.11.15 and 3.14.5 — **960 tests pass** across all
 18 example suites with **no API keys set** (one pytest process per example; 2 more `personal-agent`
@@ -149,4 +156,5 @@ against real keys._
 ## License
 
 MIT — see [LICENSE](./LICENSE). Sub-projects that carry their own LICENSE file would override this
-one for code in that folder (none currently do). Same copyright holder as the TypeScript original.
+one for code in that folder (none currently do). Same copyright holder as the TypeScript original,
+who relicensed the ported `AgenticMedicalImagingHelper` from GPL v3 to MIT for this port.

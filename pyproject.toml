@@ -1,6 +1,6 @@
 [project]
 name = "agentic-ai-python"
-version = "0.1.0"
+version = "1.0.0"
 description = "Experimental Python companion code for the Wiley book Agentic AI Architectures: Multi-Agent System Patterns with TypeScript (Besleaga, 2026)."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -31,7 +31,7 @@ dependencies = [
     # ch14 observable-agent: real OpenTelemetry spans (ConsoleSpanExporter by
     # default). The example guards the import and degrades to a no-op tracer, so
     # it stays green even if this is ever absent.
-    "opentelemetry-sdk==1.45.1",
+    "opentelemetry-sdk==1.45.2",
 ]
 
 [project.optional-dependencies]
@@ -39,7 +39,12 @@ dependencies = [
 # don't install this extra) and the example runs CLI-only.
 telegram = ["python-telegram-bot==22.8"]
 # ch14 observable-agent: optional OTLP export when OTEL_EXPORTER_OTLP_ENDPOINT is set.
-otlp = ["opentelemetry-exporter-otlp-proto-http==1.45.1"]
+otlp = ["opentelemetry-exporter-otlp-proto-http==1.45.2"]
+
+[project.urls]
+Homepage = "https://agenticaiarchitectures.com"
+Repository = "https://github.com/andreibesleaga/agentic-ai-python"
+Issues = "https://github.com/andreibesleaga/agentic-ai-python/issues"
 
 [dependency-groups]
 dev = [

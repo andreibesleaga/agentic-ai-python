@@ -1,6 +1,6 @@
 # Agentic AI Python
 
-> The experimental Python translation of `agentic-ai-architectures`, the companion code for the Wiley book *Agentic AI Architectures: Multi-Agent System Patterns with TypeScript* (2026) by Andrei N. Besleaga. It is not print-locked.
+> The experimental Python translation of `agentic-ai-architectures`, the companion code for the Wiley book *Agentic AI Architectures: Multi-Agent System Patterns with TypeScript* (2026) by Andrei N. Besleaga. It is not print-locked. `main` is the released state (tag `v1.0.0`), locked; work lands on `updates`.
 
 ## Docs
 
@@ -9,6 +9,8 @@
 - [examples/README.md](examples/README.md): the examples, their test counts and offline run recipes
 - [CONTRIBUTING.md](CONTRIBUTING.md): branches, conventions and what a good change looks like
 - [SECURITY.md](SECURITY.md): security policy
+- [CHANGELOG.md](CHANGELOG.md): release history
+- [CITATION.cff](CITATION.cff): how to cite the book and this code
 
 ## Rules
 

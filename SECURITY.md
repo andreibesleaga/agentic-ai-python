@@ -26,12 +26,13 @@ These are teaching artefacts, not defects. The `LocalSandbox` warning is also in
 
 | Branch | What it is | Security updates |
 | ------ | ---------- | ---------------- |
-| `main` | The verified tree that accompanies the book; `updates` is fast-forwarded into it after each full verification (tag `v1.0.0-print` marks the 21 Oct 2026 print baseline). | No; fixes land on `updates`. |
+| `main` | The released state (tag `v1.0.0`, 2 Dec 2026), locked; `updates` is fast-forwarded into it when an erratum is released (tag `v1.0.0-print` marks the 21 Oct 2026 print baseline). | No; fixes land on `updates`. |
 | `updates` | Later fixes and dependency upgrades. | Yes — this is where security fixes land. |
 
 The dependency set is pinned in `uv.lock`. CI audits that locked set with `pip-audit` on every
-push and pull request and once a week, and fails on any known vulnerability (see the root
-[README](./README.md)). If you are evaluating the dependency posture, look at `updates` first.
+push and pull request and every Monday on `updates`, and fails on any known vulnerability (see the root
+[README](./README.md)). Dependabot opens a weekly grouped pull request against `updates`, and a failed
+weekly run opens an issue. If you are evaluating the dependency posture, look at `updates` first.
 
 ## Reporting a vulnerability
 
