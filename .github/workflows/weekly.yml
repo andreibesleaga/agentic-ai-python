@@ -1,0 +1,25 @@
+# Weekly check of the `updates` branch.
+#
+# GitHub runs scheduled workflows only from the default branch (`main`), and `main` is locked. So this file
+# does one thing: every Monday it starts the normal CI workflow (ci.yml) on `updates`. What is tested and
+# audited is defined in ci.yml on `updates`, never here. If that run fails, ci.yml opens an issue assigned
+# to the maintainer; when a later run is green it closes the issue.
+name: Weekly check of updates
+
+on:
+  schedule:
+    - cron: '30 6 * * 1'   # Mondays 06:30 UTC
+  workflow_dispatch:
+
+permissions:
+  actions: write            # needed to start ci.yml; nothing else
+
+jobs:
+  start-ci-on-updates:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Start ci.yml on the updates branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run ci.yml --repo "$GITHUB_REPOSITORY" --ref updates

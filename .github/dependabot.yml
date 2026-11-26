@@ -1,0 +1,46 @@
+# Dependabot configuration.
+#
+# - GitHub reads this file from the default branch (`main`) only, so a copy must exist there.
+# - `target-branch` is `updates` because `main` is locked: all work, including dependency updates, lands on `updates`.
+# - Dependabot opens one grouped pull request per week for each ecosystem. The maintainer reviews and merges it;
+#   nothing is merged automatically.
+# - Major versions of Python dependencies are ignored on purpose (same-major updates only). A major move is a
+#   decision made by hand, with a reason. GitHub Actions majors are routine and are not ignored.
+# - `cooldown` keeps Dependabot from proposing a release younger than 7 days.
+version: 2
+updates:
+  - package-ecosystem: "uv"
+    directory: "/"
+    target-branch: "updates"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "05:00"
+      timezone: "Europe/Bucharest"
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 3
+    assignees: ["andreibesleaga"]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    groups:
+      uv-minor-and-patch:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    target-branch: "updates"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "05:00"
+      timezone: "Europe/Bucharest"
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 3
+    assignees: ["andreibesleaga"]
+    groups:
+      github-actions:
+        patterns: ["*"]

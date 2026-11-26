@@ -309,5 +309,5 @@ bytes each) — no binaries in the repo. All reports are written under pytest's 
 
 ## License
 
-MIT — see the repository root `LICENSE`. (The TypeScript original is GPL v3; this Python replica
-follows the Python repo's licence.)
+MIT — see the repository root `LICENSE`. The TypeScript original is distributed under GPL v3; this Python port is relicensed MIT by the
+sole copyright holder, Andrei N. Besleaga.
