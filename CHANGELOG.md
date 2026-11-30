@@ -4,7 +4,7 @@ All notable changes to this repository are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The tag `v1.0.0-print` (21 Oct 2026)
 marks the print baseline.
 
-## [1.0.0] - 2026-12-02
+## [1.0.0] - 2026-12-01
 
 First public release. Changes since `v1.0.0-print`:
 
