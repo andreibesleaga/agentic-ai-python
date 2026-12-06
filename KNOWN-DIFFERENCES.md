@@ -82,6 +82,12 @@ Where a port could be checked against the original directly, it was:
 - **Chapter 14** keeps the TypeScript's two-SDK split (`anthropic` for the verifier, `openai` for
   the loop). That is not redundancy: running the verifier on a different SDK *and* model family is
   what makes the chapter's Byzantine-fault argument.
+- **OpenRouter model defaults** differ from the ones printed in the book. The book prints
+  `google/gemini-2.5-flash`, `google/gemini-2.5-pro` and similar versioned ids; OpenRouter stopped
+  serving the Gemini 2.5 ids in December 2026, so the examples default to OpenRouter's rolling aliases
+  (`~google/gemini-flash-latest`, `~google/gemini-pro-latest`, `~anthropic/claude-haiku-latest`,
+  `~openai/gpt-mini-latest`), which always point to the newest model of a family. Set the model
+  variable to pin a specific model.
 - **Chapter 15** treats `AGENT_TLS_TERMINATED=false` as false. The TypeScript uses
   `z.coerce.boolean()`, which reads the string `"false"` as `true` — wrong for a security-posture
   flag, so the port does not reproduce it. This is true of the print baseline (`main`, tag

@@ -239,7 +239,7 @@ class OpenRouterVerifierClient:
     """`anthropic` SDK pointed at OpenRouter's Anthropic-shaped surface.
 
     OpenRouter accepts the Anthropic Messages API shape and dispatches to the
-    model named in `model`, including non-Claude models — so `openai/gpt-4o-mini`
+    model named in `model`, including non-Claude models — so `~openai/gpt-mini-latest`
     is reachable through the Anthropic SDK. If a future OpenRouter change
     rejects that combination, swap this class for an `openai`-SDK one (one
     constructor + one method name); the verdict parsing does not move.

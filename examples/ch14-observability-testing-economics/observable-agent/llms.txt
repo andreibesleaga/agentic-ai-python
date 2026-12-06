@@ -14,7 +14,7 @@ Chapter 14 (§14.9) companion example for *Agentic AI Architectures: Multi-Agent
 - [src/result.py](src/result.py): the pydantic `Result` model
 - [src/instrument.py](src/instrument.py): OTel init — `ConsoleSpanExporter` by default, OTLP optional, no-op fallback
 - [src/llm.py](src/llm.py): the LLM seam — client protocols, offline stubs, OpenRouter clients, factories
-- [src/verifier.py](src/verifier.py): `verify(goal, candidate)` — `anthropic` SDK + `openai/gpt-4o-mini`
+- [src/verifier.py](src/verifier.py): `verify(goal, candidate)` — `anthropic` SDK + `~openai/gpt-mini-latest`
 - [src/agent.py](src/agent.py): `run_agent(goal)` — ReAct loop + budget meter + circuit breaker
 - [src/main.py](src/main.py): CLI entry point
 

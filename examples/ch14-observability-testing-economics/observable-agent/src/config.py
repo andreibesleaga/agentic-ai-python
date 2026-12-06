@@ -29,9 +29,9 @@ OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
 # the rest, hitting OpenRouter's `/api/v1/messages` endpoint.
 OPENROUTER_ANTHROPIC_BASE_URL = "https://openrouter.ai/api"
 
-PRIMARY_MODEL = os.environ.get("OPENROUTER_MODEL_PRIMARY", "google/gemini-2.5-flash")
-SMALL_MODEL = os.environ.get("OPENROUTER_MODEL_SMALL", "google/gemini-2.5-flash-lite")
-VERIFIER_MODEL = os.environ.get("OPENROUTER_MODEL_VERIFIER", "openai/gpt-4o-mini")
+PRIMARY_MODEL = os.environ.get("OPENROUTER_MODEL_PRIMARY", "~google/gemini-flash-latest")
+SMALL_MODEL = os.environ.get("OPENROUTER_MODEL_SMALL", "~anthropic/claude-haiku-latest")
+VERIFIER_MODEL = os.environ.get("OPENROUTER_MODEL_VERIFIER", "~openai/gpt-mini-latest")
 
 
 def has_api_key() -> bool:

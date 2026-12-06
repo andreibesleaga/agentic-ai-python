@@ -57,7 +57,7 @@ Runs on Python against OpenRouter: the loop through the `openai` SDK (`base_url=
    - Given hard caps on tokens, iterations, and wall-clock time, when any cap is hit, the loop returns `{ok: False, reason: "budget-exhausted" | "iteration-cap" | "wall-clock-exceeded"}` — it does not ask, and the model cannot argue.
 
 3. *As a quality engineer, I want a Verifier Agent of a different family so that single-model failure modes don't pass review.*
-   - Given the primary loop runs `google/gemini-2.5-flash` through the `openai` SDK, when the verifier grades the candidate it runs `openai/gpt-4o-mini` through the `anthropic` SDK — different at both the SDK and model-family layer (§14.6.2).
+   - Given the primary loop runs a Gemini Flash model through the `openai` SDK, when the verifier grades the candidate it runs `~openai/gpt-mini-latest` through the `anthropic` SDK — different at both the SDK and model-family layer (§14.6.2).
 
 4. *As an operator, I want graceful model degradation at 75 % budget so that a near-full budget still produces* some *answer.*
    - Given budget usage crosses `DEGRADE_AT`, when the next iteration starts, `model` swaps PRIMARY → SMALL, a `circuit-breaker.degrade` span event records the swap, and the agent continues.

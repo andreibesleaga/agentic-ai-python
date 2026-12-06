@@ -48,9 +48,10 @@ Run pytest **one example at a time**: examples are import-isolated, so top-level
 [README](./README.md).
 
 CI runs the same commands; see [README › Verified toolchain](./README.md#verified-toolchain). Every
-Monday Dependabot opens one grouped pull request against `updates` per ecosystem (`uv` same major
-only; releases at least 7 days old), and the full offline suite and the dependency audit run on
-`updates`; a failure opens an issue. Live
+quarter Dependabot proposes same-major updates (one grouped pull request against `updates` per
+ecosystem; releases at least 7 days old). The full offline suite still runs every Monday on `updates`,
+and a failing run opens an issue; in that scheduled run a new advisory is reported as a warning and is
+cleared at the next quarterly update, while on every push and pull request the audit must pass. Live
 suites (`tests/live/`, the `live` marker) are not run in CI; run them locally with real keys in a
 local `.env`, as each example's README describes.
 

@@ -62,8 +62,8 @@ def test_model_override_is_honoured() -> None:
         seen.append(model)
         return "ok"
 
-    summarize_inventory(FACTS, api_key="k", model="openai/gpt-4o-mini", complete=complete)
-    assert seen == ["openai/gpt-4o-mini"]
+    summarize_inventory(FACTS, api_key="k", model="~openai/gpt-mini-latest", complete=complete)
+    assert seen == ["~openai/gpt-mini-latest"]
 
 
 def test_model_defaults_to_the_env_var(monkeypatch: pytest.MonkeyPatch) -> None:

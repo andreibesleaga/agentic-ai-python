@@ -4,8 +4,8 @@ Direct port of the TypeScript `src/verifier.ts`.
 
 "Different family on purpose" (§14.6.2, Byzantine consensus) is anchored at two
 layers: a different SDK (`anthropic` vs. the agent's `openai`) and a different
-model family on OpenRouter (`openai/gpt-4o-mini` by default while the primary
-loop runs `google/gemini-2.5-flash`). A checker that shares its failure modes
+model family on OpenRouter (`~openai/gpt-mini-latest` by default while the primary
+loop runs a Gemini Flash model). A checker that shares its failure modes
 with the thing it checks is not a check.
 
 The verdict parsing is deliberately total: PASS, `REJECT: <reason>`, anything

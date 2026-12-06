@@ -88,6 +88,9 @@ jobs:
       # the build. The requirements file is exported from uv.lock (extras and
       # the dev group included) so what is audited is exactly what is installed.
       - name: pip-audit against uv.lock
+        # A scheduled run (started by weekly.yml) reports a new advisory as a warning and opens no issue;
+        # on a push or pull request the audit still fails the job.
+        continue-on-error: ${{ github.event_name == 'workflow_dispatch' }}
         run: |
           uv export --frozen --no-hashes --all-extras --dev -o /tmp/req.txt
           uvx pip-audit==2.10.1 --strict -r /tmp/req.txt

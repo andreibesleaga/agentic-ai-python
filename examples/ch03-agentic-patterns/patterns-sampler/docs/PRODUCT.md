@@ -4,7 +4,7 @@
 
 ## 1. Summary
 
-A Python port of the TypeScript `patterns-sampler`: eight tiny, self-contained demos, one per agentic design pattern from Chapter 3 — Five-Step Loop, Reflection, Tool Use & ACI, Planning-as-DAG, Supervisor team, Evaluator-Optimizer, Dynamic Routing, and Handoff/Swarm. Each demo runs one fixed scenario end-to-end and prints a readable, numbered trace. The only shared abstraction is a one-method `Llm` protocol (`complete(req)`) with two implementations — a scripted, deterministic `MockLlm` for offline runs and tests, and `OpenRouterLlm` for live calls against `google/gemini-2.5-*` tiers. Zero new dependencies: reuses the `openai` and `pydantic` packages already in the repo root `pyproject.toml`.
+A Python port of the TypeScript `patterns-sampler`: eight tiny, self-contained demos, one per agentic design pattern from Chapter 3 — Five-Step Loop, Reflection, Tool Use & ACI, Planning-as-DAG, Supervisor team, Evaluator-Optimizer, Dynamic Routing, and Handoff/Swarm. Each demo runs one fixed scenario end-to-end and prints a readable, numbered trace. The only shared abstraction is a one-method `Llm` protocol (`complete(req)`) with two implementations — a scripted, deterministic `MockLlm` for offline runs and tests, and `OpenRouterLlm` for live calls against the three OpenRouter alias tiers. Zero new dependencies: reuses the `openai` and `pydantic` packages already in the repo root `pyproject.toml`.
 
 ## 2. PRD — see README.md
 
@@ -89,5 +89,5 @@ This port carries the same eight-pattern, one-seam shape as the TypeScript origi
 
 - Manuscript: Ch3 §3.2 (Five-Step Loop), §3.3 (Reflection, Tool Use & ACI, Planning, Multi-Agent), §3.4 (Evaluator-Optimizer, Dynamic Routing, Handoff/Swarm).
 - Code: `src/{llm,trace,main}.py`; `src/patterns/p{01..08}_*.py`; `tests/`.
-- External: `openai` SDK, `pydantic`, OpenRouter gateway (`google/gemini-2.5-{flash,flash-lite,pro}`).
+- External: `openai` SDK, `pydantic`, OpenRouter gateway (`~google/gemini-flash-latest, ~anthropic/claude-haiku-latest, ~google/gemini-pro-latest`).
 - Cross-chapter: Ch11 (A2A is the cross-org version of Handoff/Swarm), Ch12 (MCP standardises the ACI boundary Tool Use previews); the TypeScript original at `agentic-ai-architectures/examples/ch03-agentic-patterns/patterns-sampler` is the reference implementation this port mirrors.

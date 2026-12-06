@@ -27,7 +27,7 @@ Run live tests: `OPENROUTER_API_KEY=... uv run pytest -m live examples/ch07-reas
 
 ## Environment
 - `OPENROUTER_API_KEY` — unset means the deterministic scripted proposer runs (converges in exactly 3 iterations); set switches the proposer to a real OpenRouter call
-- `OPENROUTER_MODEL` — overrides the model (default `anthropic/claude-haiku-4.5`)
+- `OPENROUTER_MODEL` — overrides the model (default `~anthropic/claude-haiku-latest`)
 
 Every example in this repo runs keyless with a deterministic offline fallback; any failure of the live call (missing key, non-2xx, timeout, unparseable JSON) falls back to the identical scripted proposer.
 

@@ -19,7 +19,7 @@ from dataclasses import dataclass
 OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
 
 # Same model id as the TypeScript original (free-tier-friendly on OpenRouter).
-DEFAULT_MODEL = "google/gemini-2.5-flash"
+DEFAULT_MODEL = "~google/gemini-flash-latest"
 
 DEFAULT_TOKEN_BUDGET = 20_000
 DEFAULT_MAX_ITER = 5

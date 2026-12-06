@@ -2,7 +2,7 @@
 #
 # - GitHub reads this file from the default branch (`main`) only, so a copy must exist there.
 # - `target-branch` is `updates` because `main` is locked: all work, including dependency updates, lands on `updates`.
-# - Dependabot opens one grouped pull request per week for each ecosystem. The maintainer reviews and merges it;
+# - Dependabot opens one grouped pull request per quarter for each ecosystem. The maintainer reviews and merges it;
 #   nothing is merged automatically.
 # - Major versions of Python dependencies are ignored on purpose (same-major updates only). A major move is a
 #   decision made by hand, with a reason. GitHub Actions majors are routine and are not ignored.
@@ -13,8 +13,7 @@ updates:
     directory: "/"
     target-branch: "updates"
     schedule:
-      interval: "weekly"
-      day: "monday"
+      interval: "quarterly"
       time: "05:00"
       timezone: "Europe/Bucharest"
     cooldown:
@@ -33,8 +32,7 @@ updates:
     directory: "/"
     target-branch: "updates"
     schedule:
-      interval: "weekly"
-      day: "monday"
+      interval: "quarterly"
       time: "05:00"
       timezone: "Europe/Bucharest"
     cooldown:

@@ -25,7 +25,7 @@ import httpx
 
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
 # Default model mirrors the TypeScript original; override with OPENROUTER_MODEL.
-DEFAULT_MODEL = "anthropic/claude-haiku-4.5"
+DEFAULT_MODEL = "~anthropic/claude-haiku-latest"
 MAX_TOKENS = 600
 TIMEOUT_SECONDS = 30.0
 

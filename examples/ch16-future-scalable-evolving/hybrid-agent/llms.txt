@@ -31,7 +31,7 @@ Run live tests: `OPENROUTER_API_KEY=... uv run pytest -m live examples/ch16-futu
 
 ## Environment
 - `OPENROUTER_API_KEY` — unset means the deterministic planner in `src/llm.py` runs (default); a live call that raises falls back to the same deterministic plan
-- `OPENROUTER_MODEL` — default `google/gemini-2.5-flash`
+- `OPENROUTER_MODEL` — default `~google/gemini-flash-latest`
 - `MCP_ENDPOINT` — where the Streamable-HTTP MCP server is reachable (default `http://127.0.0.1:8080/mcp`); with no server running, tool calls degrade to an error value in the trace rather than aborting
 - `TOKEN_BUDGET` / `MAX_ITER` — hard caps on the loop (defaults `20000` / `5`)
 - `REFLECTIONS_PATH` — where the reflection JSONL is appended (default `./reflections.jsonl`)

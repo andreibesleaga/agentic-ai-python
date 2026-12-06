@@ -139,10 +139,12 @@ exports the locked dependency set, extras and the dev group included (`uv export
 fails on any known vulnerability (`uvx pip-audit==2.10.1 --strict`); because the advisory database
 changes, a run can turn red on an unchanged tree.
 
-Every Monday Dependabot opens one grouped pull request against `updates` per ecosystem (`uv`, same
+Once a quarter Dependabot opens one grouped pull request against `updates` per ecosystem (`uv`, same
 major only, and GitHub Actions; releases at least 7 days old), and
-`.github/workflows/weekly.yml` starts that CI workflow on `updates`. A failed weekly run opens an
-issue assigned to the maintainer; a later green run closes it. `main` is locked, so both files are
+`.github/workflows/weekly.yml` still starts that CI workflow on `updates` every Monday. A failed weekly run opens an
+issue assigned to the maintainer; a later green run closes it. In that scheduled run a new advisory is
+reported as a warning and is cleared at the next quarterly update; on every push and pull request the
+audit must pass. `main` is locked, so both files are
 read from `main`.
 
 _Last full verification: 2026-10-30, on Python 3.11.15 and 3.14.5 — **960 tests pass** across all

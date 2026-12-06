@@ -144,7 +144,9 @@ identical either way — that separation is the point of the seam.
 - `VENDOR_BASE_URL` — read by `src/concierge.py` only; overrides
   `http://127.0.0.1:$VENDOR_PORT` when the Vendor is somewhere else.
 - `OPENROUTER_API_KEY` — unset → deterministic template text, zero network calls, zero cost.
-- `OPENROUTER_MODEL` — default `anthropic/claude-haiku-4.5`, the TypeScript original's default.
+- `OPENROUTER_MODEL` — default `~anthropic/claude-haiku-latest`, the TypeScript original's default.
+
+The defaults are OpenRouter's rolling aliases, which always point to the newest model of a family; the book prints `google/gemini-2.5-flash` and `google/gemini-2.5-pro`, which OpenRouter stopped serving in December 2026. Set the variable to pin a specific model.
 
 ## Test
 
