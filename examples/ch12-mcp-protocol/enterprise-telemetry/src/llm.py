@@ -20,7 +20,7 @@ import os
 from data import TelemetryFacts
 
 OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
-DEFAULT_MODEL = "anthropic/claude-haiku-4.5"
+DEFAULT_MODEL = "~anthropic/claude-haiku-latest"
 MAX_TOKENS = 80
 
 

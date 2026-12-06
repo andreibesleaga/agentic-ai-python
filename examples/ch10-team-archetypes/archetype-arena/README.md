@@ -204,11 +204,13 @@ LLM-as-judge quality pass alongside these mechanical metrics.
 
 - `OPENROUTER_API_KEY` — Required for live runs and the live test. Unset → every archetype runs
   offline against the deterministic `MockLlm`.
-- `OPENROUTER_MODEL` — Primary model (default `google/gemini-2.5-flash`).
-- `OPENROUTER_MODEL_SMALL` — Small/cheap tier (default `google/gemini-2.5-flash-lite`).
-- `OPENROUTER_MODEL_FRONTIER` — Frontier tier (default `google/gemini-2.5-pro`); not used by any
+- `OPENROUTER_MODEL` — Primary model (default `~google/gemini-flash-latest`).
+- `OPENROUTER_MODEL_SMALL` — Small/cheap tier (default `~anthropic/claude-haiku-latest`).
+- `OPENROUTER_MODEL_FRONTIER` — Frontier tier (default `~google/gemini-pro-latest`); not used by any
   archetype directly today, kept for parity with the shared LLM seam and available to a future
   routing extension.
+
+The defaults are OpenRouter's rolling aliases, which always point to the newest model of a family; the book prints `google/gemini-2.5-flash` and `google/gemini-2.5-pro`, which OpenRouter stopped serving in December 2026. Set the variable to pin a specific model.
 
 ## Cross-chapter ties
 

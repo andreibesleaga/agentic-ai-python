@@ -29,8 +29,8 @@ keywords:
   - model-context-protocol
   - agent2agent
 license: MIT
-version: 1.0.0
-date-released: '2026-12-01'
+version: 1.0.1
+date-released: '2026-12-06'
 preferred-citation:
   type: book
   title: 'Agentic AI Architectures: Multi-Agent System Patterns with TypeScript'

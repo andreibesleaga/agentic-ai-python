@@ -58,15 +58,15 @@ class _Models:
 
     @property
     def default(self) -> str:
-        return os.environ.get("OPENROUTER_MODEL", "google/gemini-2.5-flash")
+        return os.environ.get("OPENROUTER_MODEL", "~google/gemini-flash-latest")
 
     @property
     def small(self) -> str:
-        return os.environ.get("OPENROUTER_MODEL_SMALL", "google/gemini-2.5-flash-lite")
+        return os.environ.get("OPENROUTER_MODEL_SMALL", "~anthropic/claude-haiku-latest")
 
     @property
     def frontier(self) -> str:
-        return os.environ.get("OPENROUTER_MODEL_FRONTIER", "google/gemini-2.5-pro")
+        return os.environ.get("OPENROUTER_MODEL_FRONTIER", "~google/gemini-pro-latest")
 
 
 models = _Models()
@@ -91,7 +91,9 @@ class OpenRouterLlm:
             kwargs["response_format"] = {"type": "json_object"}
         response = self._client.chat.completions.create(
             model=req.model or models.default,
-            max_tokens=1024,
+            # 4096, not the printed 1024: a reasoning model can spend a small budget on
+            # thinking alone and return an empty reply.
+            max_tokens=4096,
             messages=[
                 {"role": "system", "content": req.system},
                 {"role": "user", "content": req.user},

@@ -19,10 +19,10 @@ from typing import Protocol
 
 OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
 
-# Model tiers -- all overridable via env, defaulting to the Gemini 2.5 family.
-MODEL = os.environ.get("OPENROUTER_MODEL", "google/gemini-2.5-flash")
-MODEL_SMALL = os.environ.get("OPENROUTER_MODEL_SMALL", "google/gemini-2.5-flash-lite")
-MODEL_FRONTIER = os.environ.get("OPENROUTER_MODEL_FRONTIER", "google/gemini-2.5-pro")
+# Model tiers -- all overridable via env, defaulting to OpenRouter rolling aliases.
+MODEL = os.environ.get("OPENROUTER_MODEL", "~google/gemini-flash-latest")
+MODEL_SMALL = os.environ.get("OPENROUTER_MODEL_SMALL", "~anthropic/claude-haiku-latest")
+MODEL_FRONTIER = os.environ.get("OPENROUTER_MODEL_FRONTIER", "~google/gemini-pro-latest")
 
 
 @dataclass

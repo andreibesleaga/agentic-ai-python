@@ -88,9 +88,23 @@ jobs:
       # the build. The requirements file is exported from uv.lock (extras and
       # the dev group included) so what is audited is exactly what is installed.
       - name: pip-audit against uv.lock
+        # On a push or pull request any known vulnerability fails the job. In a run started by
+        # weekly.yml or by hand (workflow_dispatch) a vulnerability is reported as a warning and
+        # opens no issue: it is cleared at the next quarterly update. Any other failure of the
+        # export or of pip-audit itself still fails the job in every kind of run.
+        env:
+          EVENT: ${{ github.event_name }}
         run: |
           uv export --frozen --no-hashes --all-extras --dev -o /tmp/req.txt
-          uvx pip-audit==2.10.1 --strict -r /tmp/req.txt
+          set +e
+          uvx pip-audit==2.10.1 --strict -r /tmp/req.txt 2>&1 | tee /tmp/audit.txt
+          status=${PIPESTATUS[0]}
+          set -e
+          if [ "$status" -ne 0 ] && [ "$EVENT" = "workflow_dispatch" ] && grep -q 'known vulnerabilit' /tmp/audit.txt; then
+            echo "::warning::pip-audit reports known vulnerabilities; they are cleared at the next quarterly update."
+            exit 0
+          fi
+          exit "$status"
 
   report:
     name: Weekly check issue (open on failure, close when green)

@@ -26,7 +26,7 @@ Run live tests: `OPENROUTER_API_KEY=... uv run pytest -m live examples/ch12-mcp-
 
 ## Environment
 - `OPENROUTER_API_KEY` — unset means the summary is a deterministic template (default); a live call failure falls back to the same template
-- `OPENROUTER_MODEL` — overrides the model (default `anthropic/claude-haiku-4.5`)
+- `OPENROUTER_MODEL` — overrides the model (default `~anthropic/claude-haiku-latest`)
 - `TELEMETRY_FAKE_NOW` — pins `lastSeenAt` to a fixed ISO-8601 string for deterministic assertions (default: real UTC now)
 
 Every example in this repo runs keyless with a deterministic offline fallback. The offline test suite is structurally guaranteed key-safe: the spawned server subprocess's environment is an explicit dict that never includes `OPENROUTER_API_KEY`, even if one is set in your shell.

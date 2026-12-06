@@ -45,8 +45,8 @@ def test_model_defaults_to_the_typescript_model_and_is_overridable(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     assert model_name() == DEFAULT_MODEL == "openrouter/auto"
-    monkeypatch.setenv("OPENROUTER_MODEL", "google/gemini-2.5-flash")
-    assert model_name() == "google/gemini-2.5-flash"
+    monkeypatch.setenv("OPENROUTER_MODEL", "~google/gemini-flash-latest")
+    assert model_name() == "~google/gemini-flash-latest"
 
 
 def test_live_client_is_pointed_at_openrouter_with_the_typescript_headers(

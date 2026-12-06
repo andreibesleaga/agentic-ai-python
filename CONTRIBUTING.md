@@ -8,7 +8,7 @@ branch is the released state and is locked.**
 
 | Branch | Purpose | Accepting changes? |
 | ------ | ------- | ------------------ |
-| `main` | The released state (tag `v1.0.0`, 1 Dec 2026): `updates` is fast-forwarded into it when an erratum is released. Tag `v1.0.0-print` marks the 21 Oct 2026 print baseline. | No. |
+| `main` | The released state (the newest `v1.x` tag; first release `v1.0.0`, 1 Dec 2026): `updates` is fast-forwarded into it when an erratum is released. Tag `v1.0.0-print` marks the 21 Oct 2026 print baseline. | No. |
 | `updates` | Later fixes, documentation corrections and dependency upgrades. | Yes. **Send pull requests here.** |
 
 The printed listings are TypeScript and live in
@@ -48,9 +48,10 @@ Run pytest **one example at a time**: examples are import-isolated, so top-level
 [README](./README.md).
 
 CI runs the same commands; see [README › Verified toolchain](./README.md#verified-toolchain). Every
-Monday Dependabot opens one grouped pull request against `updates` per ecosystem (`uv` same major
-only; releases at least 7 days old), and the full offline suite and the dependency audit run on
-`updates`; a failure opens an issue. Live
+quarter Dependabot proposes same-major updates (one grouped pull request against `updates` per
+ecosystem; releases at least 7 days old). The full offline suite still runs every Monday on `updates`,
+and a failing run opens an issue; in that scheduled run a new advisory is reported as a warning and is
+cleared at the next quarterly update, while on every push and pull request the audit must pass. Live
 suites (`tests/live/`, the `live` marker) are not run in CI; run them locally with real keys in a
 local `.env`, as each example's README describes.
 

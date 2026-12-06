@@ -29,7 +29,7 @@ Run live tests: `uv run pytest examples/ch11-a2a-protocol/concierge-vendor/tests
 - `VENDOR_PORT` — Vendor listen port (default `8080` for `src/vendor.py`, `0`/OS-assigned for `src/main.py`)
 - `VENDOR_BASE_URL` — where the Concierge looks for the Vendor if not local (default `http://127.0.0.1:$VENDOR_PORT`)
 - `OPENROUTER_API_KEY` — unset means the Artifact's text Part is a deterministic template (default); it also falls back to the same template if a live call fails
-- `OPENROUTER_MODEL` — overrides the model (default `anthropic/claude-haiku-4.5`)
+- `OPENROUTER_MODEL` — overrides the model (default `~anthropic/claude-haiku-latest`)
 
 Every example in this repo runs keyless with a deterministic offline fallback; live mode only changes the Artifact's text, never the protocol or the Task/data shape.
 

@@ -66,7 +66,7 @@ Every one of those exits is a typed `Result`, never an exception — the failure
                        ┌───────────▼──────────┐
                        │  verifier.check span │   different SDK
                        │  anthropic SDK       │   different model family
-                       │  openai/gpt-4o-mini  │   (Byzantine consensus §14.6.2)
+                       │  OpenAI gpt-mini     │   (Byzantine consensus §14.6.2)
                        └───────────┬──────────┘
                                    │
                        ┌───────────▼──────────┐
@@ -82,7 +82,7 @@ src/
 ├── result.py       # the pydantic Result model (zod ResultSchema → pydantic)
 ├── instrument.py   # OTel init — ConsoleSpanExporter by default, OTLP optional, no-op fallback
 ├── llm.py          # the LLM seam: client protocols, offline stubs, OpenRouter clients, factories
-├── verifier.py     # verify(goal, candidate) — anthropic SDK + openai/gpt-4o-mini
+├── verifier.py     # verify(goal, candidate) — anthropic SDK + ~openai/gpt-mini-latest
 ├── agent.py        # run_agent(goal) — ReAct loop + budget meter + circuit breaker
 └── main.py         # CLI entry point
 tests/
@@ -138,12 +138,14 @@ uv run python examples/ch14-observability-testing-economics/observable-agent/src
 
 - `OPENROUTER_API_KEY` — required for live runs and the live test. Unset → deterministic offline
   stubs, zero network calls, zero cost.
-- `OPENROUTER_MODEL_PRIMARY` — the loop's primary model (default `google/gemini-2.5-flash`).
-- `OPENROUTER_MODEL_SMALL` — the circuit breaker's fallback (default `google/gemini-2.5-flash-lite`).
-- `OPENROUTER_MODEL_VERIFIER` — deliberately a different family (default `openai/gpt-4o-mini`).
+- `OPENROUTER_MODEL_PRIMARY` — the loop's primary model (default `~google/gemini-flash-latest`).
+- `OPENROUTER_MODEL_SMALL` — the circuit breaker's fallback (default `~anthropic/claude-haiku-latest`).
+- `OPENROUTER_MODEL_VERIFIER` — deliberately a different family (default `~openai/gpt-mini-latest`).
 - `OTEL_EXPORTER_OTLP_ENDPOINT` — optional OTLP/HTTP receiver; unset → `ConsoleSpanExporter`.
 - `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT` — defaults to `false` per §14.2.3; this
   example never puts prompt or response bodies on a span regardless.
+
+The defaults are OpenRouter's rolling aliases, which always point to the newest model of a family; the book prints `google/gemini-2.5-flash` and `google/gemini-2.5-pro`, which OpenRouter stopped serving in December 2026. Set the variable to pin a specific model.
 
 ### Wire it to a real backend
 

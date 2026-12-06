@@ -4,6 +4,26 @@ All notable changes to this repository are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The tag `v1.0.0-print` (21 Oct 2026)
 marks the print baseline.
 
+## [1.0.1] - 2026-12-06
+
+Erratum release: `main` is fast-forwarded to this state and tagged `v1.0.1`.
+
+### Changed
+
+- OpenRouter model defaults are now OpenRouter's rolling aliases, which always point to the newest
+  model of a family, because OpenRouter stopped serving `google/gemini-2.5-flash` and
+  `google/gemini-2.5-pro` in December 2026 and live mode failed for a reader who set only a key:
+  `google/gemini-2.5-flash` to `~google/gemini-flash-latest`, `google/gemini-2.5-pro` to
+  `~google/gemini-pro-latest`, `google/gemini-2.5-flash-lite` and `anthropic/claude-haiku-4.5` to
+  `~anthropic/claude-haiku-latest`, `openai/gpt-4o-mini` to `~openai/gpt-mini-latest`. Direct-provider
+  ids (no provider prefix) are unchanged. Set the model variable to pin a specific model.
+- ch03 `patterns-sampler`: the model call asks for up to 4096 reply tokens (was 1024). A reasoning
+  model can spend the smaller budget on thinking alone and return an empty reply.
+- Dependabot now proposes same-major updates once a quarter (was weekly). The offline suite still
+  runs every Monday on `updates`.
+- In that scheduled run the dependency audit reports a new advisory as a warning and opens no issue;
+  on every push and pull request the audit still fails the job.
+
 ## [1.0.0] - 2026-12-01
 
 First public release. Changes since `v1.0.0-print`:

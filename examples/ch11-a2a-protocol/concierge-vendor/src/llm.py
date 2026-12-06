@@ -30,7 +30,7 @@ from collections.abc import Callable
 from typing import TypedDict
 
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
-DEFAULT_MODEL = "anthropic/claude-haiku-4.5"
+DEFAULT_MODEL = "~anthropic/claude-haiku-latest"
 MAX_TOKENS = 60
 REQUEST_TIMEOUT_SECONDS = 30
 
