@@ -8,7 +8,7 @@ branch is the released state and is locked.**
 
 | Branch | Purpose | Accepting changes? |
 | ------ | ------- | ------------------ |
-| `main` | The released state (tag `v1.0.0`, 1 Dec 2026): `updates` is fast-forwarded into it when an erratum is released. Tag `v1.0.0-print` marks the 21 Oct 2026 print baseline. | No. |
+| `main` | The released state (the newest `v1.x` tag; first release `v1.0.0`, 1 Dec 2026): `updates` is fast-forwarded into it when an erratum is released. Tag `v1.0.0-print` marks the 21 Oct 2026 print baseline. | No. |
 | `updates` | Later fixes, documentation corrections and dependency upgrades. | Yes. **Send pull requests here.** |
 
 The printed listings are TypeScript and live in

@@ -128,7 +128,7 @@ branch.
 supported install and gives you exactly the dependency set the counts below were verified against
 (CI installs with `--locked`, which additionally fails if the lockfile has drifted from
 `pyproject.toml`). Changing a pin and running `uv lock` is a maintainer operation, not something a
-reader needs to do. `main` is the released state (tag `v1.0.0`, 1 Dec 2026) and is locked; it moves
+reader needs to do. `main` is the released state (the newest `v1.x` tag; first release `v1.0.0`, 1 Dec 2026) and is locked; it moves
 only by a fast-forward from `updates` when an erratum is released. All pull requests target `updates`.
 
 CI (`.github/workflows/ci.yml`) runs on every push and pull request to `updates` and on
