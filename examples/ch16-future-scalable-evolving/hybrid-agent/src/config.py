@@ -18,7 +18,7 @@ from dataclasses import dataclass
 
 OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
 
-# Same model id as the TypeScript original (free-tier-friendly on OpenRouter).
+# Same default as the TypeScript original: OpenRouter's rolling alias for the newest Gemini Flash.
 DEFAULT_MODEL = "~google/gemini-flash-latest"
 
 DEFAULT_TOKEN_BUDGET = 20_000

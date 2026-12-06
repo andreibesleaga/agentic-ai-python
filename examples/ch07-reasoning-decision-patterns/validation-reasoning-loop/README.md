@@ -106,7 +106,7 @@ uv run python examples/ch07-reasoning-decision-patterns/validation-reasoning-loo
 | `OPENROUTER_API_KEY` | no | *(unset)* | Set → the plan proposer calls a real LLM. Unset → deterministic scripted proposer. |
 | `OPENROUTER_MODEL` | no | `~anthropic/claude-haiku-latest` | Overrides the model the proposer uses (same default as the TypeScript original). |
 
-The defaults are OpenRouter's rolling aliases, which always point to the newest model of a family; the book prints `google/gemini-2.5-flash` and `google/gemini-2.5-pro`, which OpenRouter stopped serving in December 2026. Set the variable to pin a specific model.
+The default is OpenRouter's rolling alias for the newest Claude Haiku, so it keeps working when a versioned model is retired; the book prints `anthropic/claude-haiku-4.5`. Set the variable to pin a specific model.
 
 Any failure of the live call — missing key, non-2xx, timeout, unparseable JSON — falls back to the
 identical scripted proposer. One scripted proposer lives for the whole run, so the fallback still
