@@ -13,19 +13,19 @@ authors = [{ name = "Andrei Nicolae Besleaga" }]
 # run `uv lock`, and commit both files together.
 dependencies = [
     "anthropic==1.17.0",
-    "openai==3.35.1",
-    "google-genai==2.32.0",
+    "openai==3.60.0",
+    "google-genai==2.34.0",
     # mcp stays on the 1.x line: 2.0 renamed FastMCP to MCPServer and changed
     # the server API, which Chapters 12, 13 and 16 are written against.
     # 1.30.0 is the first release past CVE-2026-59951.
     "mcp==1.30.0",
-    "langgraph==1.2.16",
-    "fastapi==0.156.8",
-    "uvicorn==0.54.0",
-    "pydantic==2.14.1",
+    "langgraph==1.2.24",
+    "fastapi==0.165.0",
+    "uvicorn==0.55.0",
+    "pydantic==2.14.4",
     "httpx==0.28.1",
     "pyjwt==2.15.1",
-    "pyyaml==6.0.3",
+    "pyyaml==6.0.4",
     "pillow==13.0.0",
     "python-dotenv==1.2.4",
     # ch14 observable-agent: real OpenTelemetry spans (ConsoleSpanExporter by
@@ -48,10 +48,10 @@ Issues = "https://github.com/andreibesleaga/agentic-ai-python/issues"
 
 [dependency-groups]
 dev = [
-    "pytest==9.1.1",
-    "pytest-asyncio==1.4.0",
-    "ruff==0.17.1",
-    "mypy==2.4.0",
+    "pytest==9.2.0",
+    "pytest-asyncio==1.5.0",
+    "ruff==0.17.6",
+    "mypy==2.4.1",
 ]
 
 [tool.uv]
