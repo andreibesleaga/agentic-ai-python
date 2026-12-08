@@ -4,6 +4,16 @@ All notable changes to this repository are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The tag `v1.0.0-print` (21 Oct 2026)
 marks the print baseline.
 
+## [Unreleased]
+
+### Fixed
+
+- ch01 `enterprise-risk-auditor`: the live fetch of the vendor's security page calls Firecrawl's v2
+  API (`POST https://api.firecrawl.dev/v2/scrape`). Firecrawl's v1 API ends on 10 December 2026
+  (HTTP 410 afterwards); a call to it would fail and the example would continue on its offline
+  fixture. The request and the reply are the same on v2. Code, one test, `.env.example` and the
+  example's documents changed; no dependency moved.
+
 ## [1.0.1] - 2026-12-06
 
 Erratum release: `main` is fast-forwarded to this state and tagged `v1.0.1`.

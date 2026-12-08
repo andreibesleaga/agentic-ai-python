@@ -118,7 +118,7 @@ uv run python examples/ch01-landscape/enterprise-risk-auditor/src/main.py \
 | -------- | ----- | --------------- |
 | `OPENAI_API_KEY` | analysis — `chat.completions` risk summary | template summary (base 20 + 12/gap + 25 if breach coverage) |
 | `TAVILY_API_KEY` | research — `POST https://api.tavily.com/search` | `fixtures/search_results.json` |
-| `FIRECRAWL_API_KEY` | research — `POST https://api.firecrawl.dev/v1/scrape` | `fixtures/security_pages/<host>.html`, rendered locally |
+| `FIRECRAWL_API_KEY` | research — `POST https://api.firecrawl.dev/v2/scrape` | `fixtures/security_pages/<host>.html`, rendered locally |
 | `OPENAI_MODEL` | optional model override | `gpt-4o` (the TypeScript original's model) |
 
 The three keys are independent: set only one and only that stage goes live.
@@ -154,7 +154,7 @@ real (against fixtures) in the keyless suite; none of them is stubbed away.
   fan-out/fan-in graph actually needs it. At four sequential stages, the framework would hide the
   lesson.
 - **No Tavily/Firecrawl SDKs.** Both APIs are called directly with `httpx`
-  (`POST /search` with `{"query", "search_depth": "advanced"}`; `POST /v1/scrape` with
+  (`POST /search` with `{"query", "search_depth": "advanced"}`; `POST /v2/scrape` with
   `{"url", "formats": ["markdown"]}`, bearer auth on both). Same endpoints, same parameters, one
   fewer dependency — and the tests can drive the real request-building code through an
   `httpx.MockTransport`.

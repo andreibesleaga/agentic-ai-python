@@ -2,8 +2,10 @@
 
 Two third-party calls, both over plain `httpx` instead of a vendor SDK:
 
-  - **Firecrawl** `POST /v1/scrape` - renders the vendor's `/security` page to
-    markdown (the TS original calls `FirecrawlApp.scrapeUrl(url, {formats:['markdown']})`).
+  - **Firecrawl** `POST /v2/scrape` - renders the vendor's `/security` page to
+    markdown (the TS original calls `Firecrawl.scrape(url, {formats:['markdown']})`).
+    Firecrawl retired the v1 API on 10 December 2026; v2 takes the same request
+    and returns the same reply for this call.
   - **Tavily** `POST /search` - looks for breach/leak coverage about the vendor
     (the TS original calls `tavily().search(query, {searchDepth:'advanced'})`).
 
@@ -28,7 +30,7 @@ import httpx
 
 FIXTURES = Path(__file__).resolve().parents[2] / "fixtures"
 
-FIRECRAWL_BASE_URL = "https://api.firecrawl.dev/v1"
+FIRECRAWL_BASE_URL = "https://api.firecrawl.dev/v2"
 TAVILY_BASE_URL = "https://api.tavily.com"
 
 NO_DOCS = "No security docs found."
