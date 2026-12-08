@@ -1,6 +1,6 @@
 [project]
 name = "agentic-ai-python"
-version = "1.0.1"
+version = "1.0.2"
 description = "Experimental Python companion code for the Wiley book Agentic AI Architectures: Multi-Agent System Patterns with TypeScript (Besleaga, 2026)."
 readme = "README.md"
 requires-python = ">=3.11"
