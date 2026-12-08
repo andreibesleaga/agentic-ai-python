@@ -131,7 +131,7 @@ def test_firecrawl_scraper_posts_the_documented_request() -> None:
         "fc-test", client=httpx.Client(transport=httpx.MockTransport(handler))
     )
     assert scraper("https://acme.com/security") == "# Security"
-    assert seen["url"] == "https://api.firecrawl.dev/v1/scrape"
+    assert seen["url"] == "https://api.firecrawl.dev/v2/scrape"
     assert seen["auth"] == "Bearer fc-test"
     assert seen["body"] == {"url": "https://acme.com/security", "formats": ["markdown"]}
 

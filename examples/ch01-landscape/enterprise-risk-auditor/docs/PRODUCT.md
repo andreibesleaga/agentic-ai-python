@@ -45,7 +45,7 @@ example of the **state-graph topology with a human approval gate**.
   `approval_gate_node`, `finalize_node`, `reject_node`.
 - Status values: `scanning | rag_check | analyzing | awaiting_approval | complete | rejected | error`.
 - `route_approval(state)` returns `'finalize' | 'reject' | END` based on `state.approved`.
-- Services (`src/services/`): `gather_intelligence` (Firecrawl `POST /v1/scrape` + Tavily
+- Services (`src/services/`): `gather_intelligence` (Firecrawl `POST /v2/scrape` + Tavily
   `POST /search`, over `httpx`), `run_compliance_check` (four-policy baseline), and the LLM seam
   (`src/llm.py`, OpenAI `chat.completions`).
 
@@ -93,7 +93,7 @@ example of the **state-graph topology with a human approval gate**.
 vendor URL
    |
    v
-research  --> services/auditor.py  --> Firecrawl /v1/scrape | fixtures/security_pages/<host>.html
+research  --> services/auditor.py  --> Firecrawl /v2/scrape | fixtures/security_pages/<host>.html
    |                                   Tavily    /search    | fixtures/search_results.json
    v
 compliance --> services/compliance.py (4-policy baseline, pure string matching)
