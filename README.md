@@ -137,7 +137,11 @@ manual dispatch. The `test` job runs on Python 3.11, 3.12, 3.13 and 3.14:
 example whose suite collects no tests fails the job), then `./scripts/smoke.sh`. The `audit` job
 exports the locked dependency set, extras and the dev group included (`uv export --frozen`), and
 fails on any known vulnerability (`uvx pip-audit==2.10.1 --strict`); because the advisory database
-changes, a run can turn red on an unchanged tree.
+changes, a run can turn red on an unchanged tree. Since 11 Dec 2026 the job carries one dated
+exception: four advisories on `orjson` 3.13.0 (`PYSEC-2026-4403` to `PYSEC-2026-4406`), for which no
+fixed release exists; `langgraph-sdk` and `langsmith` require the package. The exception ends on
+31 Jan 2027 and is removed as soon as the lockfile holds a fixed `orjson`; every other advisory
+still fails the job.
 
 Once a quarter Dependabot opens one grouped pull request against `updates` per ecosystem (`uv`, same
 major only, and GitHub Actions; releases at least 7 days old), and
