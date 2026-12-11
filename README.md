@@ -17,6 +17,10 @@
 > software, and versions live there, including
 > [Awesome Agentic AI JS/TS](https://github.com/andreibesleaga/awesome-agentic-ai-js) and
 > [Awesome AI PHP](https://github.com/andreibesleaga/awesome-ai-php).
+>
+> **Branches:** `main` is the released state and is locked. Same-major dependency updates and fixes
+> land first on the [`updates`](https://github.com/andreibesleaga/agentic-ai-python/tree/updates)
+> branch (`git switch updates` in a clone); `main` moves to it at each erratum release.
 
 ## Multi-Agent System Patterns — Python replica
 
