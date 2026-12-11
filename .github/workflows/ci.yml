@@ -96,8 +96,18 @@ jobs:
           EVENT: ${{ github.event_name }}
         run: |
           uv export --frozen --no-hashes --all-extras --dev -o /tmp/req.txt
+          # Dated exception, 11 Dec 2026: four advisories on orjson 3.13.0 (PYSEC-2026-4403 to 4406,
+          # published 8 to 10 Dec 2026). 3.13.0 is the newest orjson and no fixed release exists;
+          # langgraph-sdk and langsmith require the package. Any other advisory still fails the job.
+          # The exception ends by itself after 31 Jan 2027. Remove these lines as soon as uv.lock
+          # holds a fixed orjson.
+          ignore=""
+          if [ "$(date -u +%Y%m%d)" -le 20270131 ]; then
+            ignore="--ignore-vuln PYSEC-2026-4403 --ignore-vuln PYSEC-2026-4404 --ignore-vuln PYSEC-2026-4405 --ignore-vuln PYSEC-2026-4406"
+          fi
           set +e
-          uvx pip-audit==2.10.1 --strict -r /tmp/req.txt 2>&1 | tee /tmp/audit.txt
+          # shellcheck disable=SC2086  # $ignore is a list of flags and must split into words
+          uvx pip-audit==2.10.1 --strict $ignore -r /tmp/req.txt 2>&1 | tee /tmp/audit.txt
           status=${PIPESTATUS[0]}
           set -e
           if [ "$status" -ne 0 ] && [ "$EVENT" = "workflow_dispatch" ] && grep -q 'known vulnerabilit' /tmp/audit.txt; then
