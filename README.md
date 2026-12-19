@@ -78,6 +78,8 @@ constants, same prompts, same test cases — with deviations listed explicitly i
 against the TypeScript original directly are listed in [KNOWN-DIFFERENCES.md](./KNOWN-DIFFERENCES.md).
 Release history: [CHANGELOG.md](./CHANGELOG.md).
 
+- [Failure modes](docs/FAILURE-MODES.md): what each example does when a call, an output or an input fails, and the test that shows it.
+
 ## Known differences from the TypeScript original
 
 [KNOWN-DIFFERENCES.md](./KNOWN-DIFFERENCES.md) collects the repo-wide divergences (mandatory
