@@ -68,24 +68,24 @@ class RequestPipeline:
                 violations = [verdict.reason or FIREWALL_FALLBACK_VIOLATION]
                 return self._block(claims, body, raw_body, 403, verdict.reason, violations)
 
-        # 3. Policy engine — YAML rule evaluation. It fills in the role's
-        #    `max_tokens` when the request names none.
-        had_max_tokens = body.max_tokens is not None
+        # 3. Policy engine — YAML rule evaluation. When the request names no
+        #    `max_tokens`, the result carries the role's cap to add.
         policy_result = self.policy_engine.evaluate(claims, body)
         if not policy_result.allowed:
             reason = f"Policy violation: {'; '.join(policy_result.violations)}"
             return self._block(claims, body, raw_body, 403, reason, policy_result.violations)
 
-        # 4. All guards passed — the request may be forwarded. If the engine
+        # 4. All guards passed — the request may be forwarded. If the policy
         #    added `max_tokens`, the forwarded text, and so the audit hash, carries it.
-        forward_body = None if had_max_tokens else with_max_tokens(raw_body, body.max_tokens)
+        added_cap = policy_result.max_tokens if body.max_tokens is None else None
+        forward_body = with_max_tokens(raw_body, added_cap)
         raw_body = forward_body or raw_body
         self.audit_logger.log(
             AuditInput(
                 agent_id=claims.sub,
                 action="forwarded",
                 model=body.model,
-                token_count=body.max_tokens,
+                token_count=body.max_tokens if added_cap is None else added_cap,
                 policy_violations=[],
             ),
             raw_body,

@@ -194,12 +194,13 @@ def test_a_declared_body_over_the_cap_is_refused_with_413_without_reading_it(ven
         connection.close()
 
 
-def test_a_non_numeric_content_length_returns_400(vendor: Any) -> None:
+@pytest.mark.parametrize("declared", ["abc", "+1", "-1", "1_000"])
+def test_a_content_length_that_is_not_plain_digits_returns_400(vendor: Any, declared: str) -> None:
     connection = http.client.HTTPConnection("127.0.0.1", vendor.port, timeout=5)
     try:
         connection.putrequest("POST", "/a2a")
         connection.putheader("authorization", f"Bearer {BEARER}")
-        connection.putheader("content-length", "abc")
+        connection.putheader("content-length", declared)
         connection.endheaders()
         assert connection.getresponse().status == 400
     finally:

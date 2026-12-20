@@ -115,10 +115,15 @@ class AuditEntry(BaseModel):
 
 @dataclass(frozen=True)
 class PolicyResult:
-    """Result of policy evaluation."""
+    """Result of policy evaluation.
+
+    `max_tokens` is the cap to forward when the request names none: the role's
+    limit, so the limit always applies. `None` means nothing to add.
+    """
 
     allowed: bool
     violations: list[str]
+    max_tokens: int | None = None
 
 
 @dataclass(frozen=True)

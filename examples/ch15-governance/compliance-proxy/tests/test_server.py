@@ -298,6 +298,7 @@ def test_rejects_a_declared_length_over_the_cap_before_reading(proxy: Proxy) -> 
     )
 
     assert response.status_code == 413
+    assert response.headers["connection"] == "close"  # the unread body is never parsed
     assert response.json()["error"] == "PayloadTooLarge"
     assert proxy.stub.requests == []
 

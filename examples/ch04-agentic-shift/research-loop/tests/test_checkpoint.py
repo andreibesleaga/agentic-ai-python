@@ -103,13 +103,15 @@ def test_stores_iter_faithfully_across_a_save_load_cycle(
 
 @pytest.mark.parametrize("thread_id", ["../escape", "a/b", "", "a.b", "x" * 65, "a b", "..\\up"])
 def test_a_thread_id_that_is_not_a_safe_file_name_is_rejected(
-    store: CheckpointStore, tmp_path: Path, thread_id: str
+    tmp_path: Path, thread_id: str
 ) -> None:
+    directory = tmp_path / "checkpoints"
+    store = CheckpointStore(directory)
     with pytest.raises(ValueError, match="thread id"):
         store.load(thread_id)
     with pytest.raises(ValueError, match="thread id"):
         store.save(Checkpoint(thread_id, [], 0))
-    assert list(tmp_path.iterdir()) == []
+    assert not directory.exists()  # rejected before the directory is even created
 
 
 @pytest.mark.parametrize("thread_id", ["a", "Thread_1-b", "x" * 64])

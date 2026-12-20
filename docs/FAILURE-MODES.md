@@ -161,7 +161,7 @@ A small local model (Ollama, `gemma3:4b`) was used in place of a hosted one for 
 
 ## What the tests show
 
-We injected eight kinds of model failure into two examples, 50 seeded runs each, offline: call errors, timeouts, rate limits (429), cut-off replies, invalid JSON, the wrong shape, empty replies and noisy replies (`results/2026-12-19.md`). The same pattern holds in the TypeScript, Python and PHP companions.
+We injected eight kinds of model failure into two examples, 50 seeded runs each, offline: call errors, timeouts, rate limits (429), cut-off replies, invalid JSON, the wrong shape, empty replies and noisy replies (`results/2026-12-19.md`). The TypeScript and PHP companions ran the same faults on the same two examples; the figures quoted for them below come from their own results ([TypeScript](https://github.com/andreibesleaga/agentic-ai-architectures/blob/updates/results/2026-12-19.md), [PHP](https://github.com/andreibesleaga/agentic-ai-php/blob/updates/results/2026-12-19.md)).
 
 - **A deterministic gate around the model is what makes an agent robust.** The validation reasoning loop checks every reply against a schema and falls back to a known plan. In this repository it finished 50 of 50 runs under every fault. The price is one extra model call when a reply is rejected: 2.00 calls per run under each fault, against 1.00 with none.
 - **A bare loop that trusts the model is the weak point.** Under 30 % mixed faults the research loop finished 39 of 50 runs here (31 to 39 across the three languages). Invalid JSON, a wrong shape or an empty reply ended every run (0 of 50); the same holds in all three languages.

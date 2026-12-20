@@ -78,7 +78,6 @@ class CheckpointStore:
         return Checkpoint.from_dict(json.loads(path.read_text(encoding="utf-8")))
 
     def save(self, checkpoint: Checkpoint) -> None:
+        path = self.path(checkpoint.thread_id)  # checked before the disk is touched
         self.directory.mkdir(parents=True, exist_ok=True)
-        self.path(checkpoint.thread_id).write_text(
-            json.dumps(checkpoint.to_dict(), indent=2), encoding="utf-8"
-        )
+        path.write_text(json.dumps(checkpoint.to_dict(), indent=2), encoding="utf-8")

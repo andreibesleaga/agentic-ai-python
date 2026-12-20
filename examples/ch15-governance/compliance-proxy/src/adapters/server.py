@@ -107,7 +107,10 @@ async def handle_completion(request: Request, services: ProxyServices) -> Respon
     """The guard sequence, in order. Each gate returns early; none of them decides policy."""
     raw = await read_capped_body(request)
     if raw is None:
-        return error_response(413, "PayloadTooLarge", "Request payload exceeds 1 MB")
+        # The unread body must not be parsed as the next request on this connection.
+        response = error_response(413, "PayloadTooLarge", "Request payload exceeds 1 MB")
+        response.headers["connection"] = "close"
+        return response
 
     claims = authenticate(request.headers.get("authorization"), services.config.jwt_secret)
     if claims is None:
@@ -135,17 +138,17 @@ async def read_capped_body(request: Request) -> bytes | None:
     """The body, or `None` if it is over `MAX_BODY_BYTES`.
 
     The declared `Content-Length` is checked first, and a streamed body is
-    abandoned at the first chunk that passes the cap, so an oversized body is
-    never held in memory whole.
+    abandoned at the first chunk that would pass the cap, before that chunk is
+    copied, so no more than the cap is ever held.
     """
     declared = request.headers.get("content-length")
     if declared is not None and declared.isdigit() and int(declared) > MAX_BODY_BYTES:
         return None
     body = bytearray()
     async for chunk in request.stream():
-        body += chunk
-        if len(body) > MAX_BODY_BYTES:
+        if len(body) + len(chunk) > MAX_BODY_BYTES:
             return None
+        body += chunk
     return bytes(body)
 
 

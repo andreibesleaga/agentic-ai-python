@@ -235,13 +235,12 @@ class A2AHandler(BaseHTTPRequestHandler):
     def _read_body(self) -> bytes | None:
         """The request body, or `None` after answering 400 or 413. The declared
         length is checked first, so an oversized body is never read."""
-        try:
-            length = int(self.headers.get("content-length") or 0)
-        except ValueError:
-            length = -1
-        if length < 0:
+        declared = self.headers.get("content-length") or "0"
+        if not (declared.isascii() and declared.isdigit()):  # HTTP allows ASCII digits only
+            self.close_connection = True  # the body's length is unknown, so it cannot be skipped
             self._send_json(400, {"error": "invalid content-length"})
             return None
+        length = int(declared)
         if length > MAX_BODY_BYTES:
             self.close_connection = True  # the unread body must not be parsed as the next request
             self._send_json(413, {"error": "payload too large"})
