@@ -155,6 +155,22 @@ uv run python examples/ch16-future-scalable-evolving/hybrid-agent/src/main.py
 
 The defaults are OpenRouter's rolling aliases, which always point to the newest model of a family; the book prints `google/gemini-2.5-flash` and `google/gemini-2.5-pro`, which OpenRouter stopped serving in December 2026. Set the variable to pin a specific model.
 
+## Run with a local model (Ollama)
+
+A free model on your own machine can stand in for OpenRouter. Install [Ollama](https://ollama.com). The address must use https, or plain http to this machine only; any other address is refused, because the API key goes with every request. Then:
+
+```bash
+ollama pull gemma3:4b
+export OPENROUTER_BASE_URL=http://localhost:11434/v1
+export OPENROUTER_API_KEY=ollama      # any non-empty value; Ollama ignores it
+export OPENROUTER_MODEL=gemma3:4b
+uv run python examples/ch16-future-scalable-evolving/hybrid-agent/src/main.py
+```
+
+Start the MCP server first, as in the offline section above (`src/mcp_server.py`); the tool step needs it.
+
+A 4 B model is slower and less reliable than a hosted one. In the recorded run, the model planned only the tool call and left out the second step the offline planner adds. A failed model call here falls back to the offline plan, so check the token count in the result to see that the model was used. The full record is in [`results/local-model-2026-12-19.md`](../../../results/local-model-2026-12-19.md), and the offline test `tests/test_base_url.py` checks that the variable is read and that the default is unchanged. Live runs are not part of the test suite.
+
 ## Test
 
 ```bash

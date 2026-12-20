@@ -16,8 +16,25 @@ import math
 import os
 from dataclasses import dataclass
 from typing import Protocol
+from urllib.parse import urlsplit
 
 OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
+
+
+def openrouter_base_url() -> str:
+    """The API address: OPENROUTER_BASE_URL, else OpenRouter.
+
+    The API key goes with every request, so only https is accepted, or plain
+    http to this machine (for a local model).
+    """
+    url = os.environ.get("OPENROUTER_BASE_URL") or OPENROUTER_BASE_URL
+    parts = urlsplit(url)
+    if parts.scheme == "https" or (
+        parts.scheme == "http" and parts.hostname in {"localhost", "127.0.0.1", "::1"}
+    ):
+        return url
+    raise ValueError("OPENROUTER_BASE_URL must use https, or http to localhost only")
+
 
 # Model tiers -- all overridable via env, defaulting to OpenRouter rolling aliases.
 MODEL = os.environ.get("OPENROUTER_MODEL", "~google/gemini-flash-latest")
@@ -66,7 +83,10 @@ class OpenRouterLlm:
     def __init__(self, api_key: str) -> None:
         from openai import OpenAI
 
-        self._client = OpenAI(api_key=api_key, base_url=OPENROUTER_BASE_URL)
+        self._client = OpenAI(
+            api_key=api_key,
+            base_url=openrouter_base_url(),
+        )
 
     async def complete(self, req: LlmRequest) -> LlmResponse:
         import asyncio

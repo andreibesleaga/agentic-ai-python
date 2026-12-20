@@ -118,6 +118,24 @@ With `OPENROUTER_API_KEY` set, `make_llm()` swaps in `OpenRouterLlm` (the `opena
 As in the TypeScript original, live mode is opt-in and a failing live call raises: unlike most
 examples in this repo, this sampler does not fall back to its offline script once a key is set.
 
+## Run with a local model (Ollama)
+
+A free model on your own machine can stand in for OpenRouter. Install [Ollama](https://ollama.com). The address must use https, or plain http to this machine only; any other address is refused, because the API key goes with every request. Then:
+
+```bash
+ollama pull gemma3:4b
+export OPENROUTER_BASE_URL=http://localhost:11434/v1
+export OPENROUTER_API_KEY=ollama      # any non-empty value; Ollama ignores it
+export OPENROUTER_MODEL=gemma3:4b
+export OPENROUTER_MODEL_SMALL=gemma3:4b
+export OPENROUTER_MODEL_FRONTIER=gemma3:4b
+uv run python examples/ch10-team-archetypes/archetype-arena/src/main.py
+```
+
+The four-archetype comparison took about 11 minutes on a laptop without a GPU.
+
+A 4 B model is slower and less reliable than a hosted one. In the recorded run, every reply parsed, but the supervisor rejected two of four drafts and one specialist claimed all four tickets in the blackboard archetype. The full record is in [`results/local-model-2026-12-19.md`](../../../results/local-model-2026-12-19.md), and the offline test `tests/test_base_url.py` checks that the variable is read and that the default is unchanged. Live runs are not part of the test suite.
+
 ## Tests
 
 ```bash
@@ -125,7 +143,7 @@ uv run pytest examples/ch10-team-archetypes/archetype-arena/tests               
 uv run pytest examples/ch10-team-archetypes/archetype-arena/tests -m live         # live suite, requires a real key in .env
 ```
 
-26 offline tests (metrics math with a fake clock; `MockLlm` ordering, usage estimate and drain
+29 offline tests (metrics math with a fake clock; `MockLlm` ordering, usage estimate and drain
 error; `agent.ask`'s one retry on a schema-invalid reply; vote counting incl. a 3-way tie routed to
 the moderator; round-robin's deterministic rotation T1..T4 → W1,W2,W3,W1; blackboard terminating
 both on an empty board and via the `max_rounds` hard stop with unclaimed tickets reported;
