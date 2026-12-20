@@ -89,6 +89,22 @@ The identical demo code now calls OpenRouter for real; `OPENROUTER_MODEL`,
 As in the TypeScript original, live mode is opt-in and a failing live call raises: unlike most
 examples in this repo, this sampler does not fall back to its offline script once a key is set.
 
+## Run with a local model (Ollama)
+
+A free model on your own machine can stand in for OpenRouter. Install [Ollama](https://ollama.com). The address must use https, or plain http to this machine only; any other address is refused, because the API key goes with every request. Then:
+
+```bash
+ollama pull gemma3:4b
+export OPENROUTER_BASE_URL=http://localhost:11434/v1
+export OPENROUTER_API_KEY=ollama      # any non-empty value; Ollama ignores it
+export OPENROUTER_MODEL=gemma3:4b
+export OPENROUTER_MODEL_SMALL=gemma3:4b
+export OPENROUTER_MODEL_FRONTIER=gemma3:4b
+uv run python examples/ch03-agentic-patterns/patterns-sampler/src/main.py 06
+```
+
+A 4 B model is slower and less reliable than a hosted one. In one run the full set of eight demos stopped at the second one when the server returned an error; run a single demo (as above) to avoid that. Another demo got a plan with an unknown step name and raised, and two ended at their limits without finishing. The full record is in [`results/local-model-2026-12-19.md`](../../../results/local-model-2026-12-19.md), and the offline test `tests/test_base_url.py` checks that the variable is read and that the default is unchanged. Live runs are not part of the test suite.
+
 ## Tests
 
 ```bash

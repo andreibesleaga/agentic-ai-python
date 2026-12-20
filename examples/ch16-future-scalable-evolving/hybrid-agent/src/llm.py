@@ -20,12 +20,30 @@ from __future__ import annotations
 
 import json
 import math
+import os
 from dataclasses import dataclass
 from typing import Protocol
+from urllib.parse import urlsplit
 
 from config import DEMO_CUSTOMER_ID, OPENROUTER_BASE_URL
 
 MAX_TOKENS = 1024
+
+
+def openrouter_base_url() -> str:
+    """The API address: OPENROUTER_BASE_URL, else OpenRouter.
+
+    The API key goes with every request, so only https is accepted, or plain
+    http to this machine (for a local model).
+    """
+    url = os.environ.get("OPENROUTER_BASE_URL") or OPENROUTER_BASE_URL
+    parts = urlsplit(url)
+    if parts.scheme == "https" or (
+        parts.scheme == "http" and parts.hostname in {"localhost", "127.0.0.1", "::1"}
+    ):
+        return url
+    raise ValueError("OPENROUTER_BASE_URL must use https, or http to localhost only")
+
 
 # How many orders the offline plan asks for. Small enough to read in a terminal.
 OFFLINE_LIMIT = 3
@@ -109,7 +127,10 @@ class OpenRouterLlm:
     def __init__(self, api_key: str, model: str) -> None:
         from openai import OpenAI
 
-        self._client = OpenAI(api_key=api_key, base_url=OPENROUTER_BASE_URL)
+        self._client = OpenAI(
+            api_key=api_key,
+            base_url=openrouter_base_url(),
+        )
         self._model = model
         self._offline = OfflineLlm()
 

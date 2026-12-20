@@ -20,12 +20,28 @@ import os
 import re
 from dataclasses import dataclass
 from typing import Protocol, TypeVar
+from urllib.parse import urlsplit
 
 from pydantic import BaseModel, TypeAdapter, ValidationError
 
 T = TypeVar("T")
 
 OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
+
+
+def openrouter_base_url() -> str:
+    """The API address: OPENROUTER_BASE_URL, else OpenRouter.
+
+    The API key goes with every request, so only https is accepted, or plain
+    http to this machine (for a local model).
+    """
+    url = os.environ.get("OPENROUTER_BASE_URL") or OPENROUTER_BASE_URL
+    parts = urlsplit(url)
+    if parts.scheme == "https" or (
+        parts.scheme == "http" and parts.hostname in {"localhost", "127.0.0.1", "::1"}
+    ):
+        return url
+    raise ValueError("OPENROUTER_BASE_URL must use https, or http to localhost only")
 
 
 @dataclass
@@ -82,7 +98,7 @@ class OpenRouterLlm:
 
         self._client = OpenAI(
             api_key=api_key or os.environ.get("OPENROUTER_API_KEY", ""),
-            base_url=OPENROUTER_BASE_URL,
+            base_url=openrouter_base_url(),
         )
 
     def complete(self, req: LlmRequest) -> LlmResponse:
