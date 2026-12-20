@@ -82,7 +82,10 @@ class YamlPolicyEngine:
         role: PolicyRole,
         request: ChatCompletionRequest,
     ) -> None:
-        if request.max_tokens is not None and request.max_tokens > role.max_tokens:
+        if request.max_tokens is None:
+            # No cap asked for means the role's cap, so the limit always applies.
+            request.max_tokens = role.max_tokens
+        elif request.max_tokens > role.max_tokens:
             violations.append(
                 f"max_tokens {request.max_tokens} exceeds role limit of {role.max_tokens}"
             )

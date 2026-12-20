@@ -98,6 +98,28 @@ def test_stores_iter_faithfully_across_a_save_load_cycle(
     assert store.load(f"iter-{iteration}").iter == iteration
 
 
+# ── thread id check ───────────────────────────────────────────────────────────
+
+
+@pytest.mark.parametrize("thread_id", ["../escape", "a/b", "", "a.b", "x" * 65, "a b", "..\\up"])
+def test_a_thread_id_that_is_not_a_safe_file_name_is_rejected(
+    store: CheckpointStore, tmp_path: Path, thread_id: str
+) -> None:
+    with pytest.raises(ValueError, match="thread id"):
+        store.load(thread_id)
+    with pytest.raises(ValueError, match="thread id"):
+        store.save(Checkpoint(thread_id, [], 0))
+    assert list(tmp_path.iterdir()) == []
+
+
+@pytest.mark.parametrize("thread_id", ["a", "Thread_1-b", "x" * 64])
+def test_a_thread_id_of_letters_digits_underscore_and_dash_is_accepted(
+    store: CheckpointStore, thread_id: str
+) -> None:
+    store.save(Checkpoint(thread_id, [], 1))
+    assert store.load(thread_id).iter == 1
+
+
 # ── the edge factory ──────────────────────────────────────────────────────────
 
 

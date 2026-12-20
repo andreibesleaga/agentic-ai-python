@@ -137,6 +137,9 @@ class PipelineResult:
     status_code: int
     violations: list[str]
     reason: str | None = None
+    # Set when the pipeline changed the request (it adds the role's `max_tokens`
+    # to one that had none): this exact text is what must be forwarded.
+    forward_body: str | None = None
 
 
 @dataclass(frozen=True)

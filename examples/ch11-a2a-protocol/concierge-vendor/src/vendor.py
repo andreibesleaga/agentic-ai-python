@@ -18,7 +18,9 @@ bytes on the wire match `JSON.stringify` character for character.
 
 from __future__ import annotations
 
+import hmac
 import json
+import logging
 import os
 import socketserver
 import threading
@@ -43,6 +45,15 @@ IN_STOCK = 42
 LEAD_TIME_DAYS = 3
 
 METHOD_NOT_FOUND = -32601
+
+# A JSON-RPC request is a few hundred bytes. 1 MiB is far above any real one and
+# far below what could exhaust memory, and it is checked before the body is read.
+MAX_BODY_BYTES = 1_048_576
+
+# Shown to clients in place of any internal error text; the detail goes to the log.
+INTERNAL_ERROR_MESSAGE = "internal error"
+
+log = logging.getLogger(__name__)
 
 # How long `close()` can block: `serve_forever` only notices a shutdown request
 # between polls. The stdlib default is 0.5 s, which is half a second of dead
@@ -108,7 +119,8 @@ def authorized(header: str | None, expected_token: str) -> bool:
     if header is None:
         return False
     scheme, _, token = header.partition(" ")
-    return scheme == "Bearer" and token == expected_token
+    # Constant-time comparison: the time taken must not reveal how much matched.
+    return scheme == "Bearer" and hmac.compare_digest(token.encode(), expected_token.encode())
 
 
 def encode_json(payload: object) -> bytes:
@@ -139,14 +151,14 @@ class A2AHandler(BaseHTTPRequestHandler):
                 self._send_json(200, build_agent_card(self._base_url()))
                 return
             self._send_empty(404)
-        except Exception as error:  # mirrors vendor.ts's top-level try/catch
-            self._send_json(500, {"error": str(error) or "internal error"})
+        except Exception:  # mirrors vendor.ts's top-level try/catch
+            self._send_internal_error()
 
     def do_POST(self) -> None:
         try:
             self._handle_post()
-        except Exception as error:
-            self._send_json(500, {"error": str(error) or "internal error"})
+        except Exception:
+            self._send_internal_error()
 
     def _handle_post(self) -> None:
         if self.path != A2A_PATH:
@@ -156,8 +168,11 @@ class A2AHandler(BaseHTTPRequestHandler):
             self._send_json(401, {"error": "unauthorized"})
             return
 
+        body = self._read_body()
+        if body is None:
+            return
         try:
-            rpc = cast("JsonRpcRequest", json.loads(self._read_body()))
+            rpc = cast("JsonRpcRequest", json.loads(body))
         except json.JSONDecodeError:
             self._send_json(400, {"error": "invalid json"})
             return
@@ -217,8 +232,26 @@ class A2AHandler(BaseHTTPRequestHandler):
         self.wfile.write(b"data: " + encode_json(event) + b"\n\n")
         self.wfile.flush()
 
-    def _read_body(self) -> bytes:
-        return self.rfile.read(int(self.headers.get("content-length") or 0))
+    def _read_body(self) -> bytes | None:
+        """The request body, or `None` after answering 400 or 413. The declared
+        length is checked first, so an oversized body is never read."""
+        try:
+            length = int(self.headers.get("content-length") or 0)
+        except ValueError:
+            length = -1
+        if length < 0:
+            self._send_json(400, {"error": "invalid content-length"})
+            return None
+        if length > MAX_BODY_BYTES:
+            self.close_connection = True  # the unread body must not be parsed as the next request
+            self._send_json(413, {"error": "payload too large"})
+            return None
+        return self.rfile.read(length)
+
+    def _send_internal_error(self) -> None:
+        """A fixed message for the client; the detail stays in the local log."""
+        log.exception("vendor request failed")
+        self._send_json(500, {"error": INTERNAL_ERROR_MESSAGE})
 
     def _send_json(self, status: int, body: object) -> None:
         payload = encode_json(body)

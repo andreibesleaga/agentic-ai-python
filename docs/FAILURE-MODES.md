@@ -158,3 +158,34 @@ A small local model (Ollama, `gemma3:4b`) was used in place of a hosted one for 
 - Model-call timeouts: the medical imaging example has a test for a model-call deadline that uses a stalled local function, and the research loop and the validation reasoning loop are tested with an injected timeout error (see Fault injection). Other examples set HTTP timeouts (for example concierge-vendor and compliance-proxy), but no test triggers them. No test waits for a real deadline to pass.
 - Unsafe actions in the sandbox: the local sandbox in the hybrid agent is unhardened on purpose. A test (`test_the_shell_is_unhardened_on_purpose`) records that shell commands run as given; nothing is refused.
 - Injection through tool results: the firewall in the compliance proxy scans request messages. No example scans text returned by a tool or a web page before it reaches the model.
+
+## What the tests show
+
+We injected eight kinds of model failure into two examples, 50 seeded runs each, offline: call errors, timeouts, rate limits (429), cut-off replies, invalid JSON, the wrong shape, empty replies and noisy replies (`results/2026-12-19.md`). The same pattern holds in the TypeScript, Python and PHP companions.
+
+- **A deterministic gate around the model is what makes an agent robust.** The validation reasoning loop checks every reply against a schema and falls back to a known plan. In this repository it finished 50 of 50 runs under every fault. The price is one extra model call when a reply is rejected: 2.00 calls per run under each fault, against 1.00 with none.
+- **A bare loop that trusts the model is the weak point.** Under 30 % mixed faults the research loop finished 39 of 50 runs here (31 to 39 across the three languages). Invalid JSON, a wrong shape or an empty reply ended every run (0 of 50); the same holds in all three languages.
+- **Python's research loop falls back on call errors, timeouts and 429s.** `SafeAnthropic` answers from the offline client, so all three finished 50 of 50, at 3.00 model calls per run. The TypeScript and PHP loops let those errors reach the caller (0 of 50). The fallback is not a retry: nothing waits or reads `retry-after`.
+- **"Finished" is not "correct".** Cut-off and noisy replies were returned as answers (50 of 50 "finished"), because the loop does not check why the model stopped.
+- **No example retries a rate limit.** Retry with backoff belongs in production code.
+
+The test behind each behaviour is listed above.
+
+## With a small local model
+
+We ran three examples against a free 4-billion-parameter model (`gemma3:4b`, Ollama) on a laptop, one live run each (`results/local-model-2026-12-19.md`).
+
+- Where a plan or contract check caught a bad reply, the run went on: in the patterns sampler's supervisor demo one contract failed and the run still produced its bullet.
+- Where a bad plan was not caught, the run crashed: the planning demo raised `planner returned bad plan`, and a provider HTTP 500 in the reflection demo ended the full sampler run with exit 1. The same demo passed alone.
+- Several demos ended at their step or turn limit without finishing the task. In the blackboard archetype one specialist claimed all four tickets.
+- The hybrid agent planned and acted correctly in 36 s, using 345 tokens against 29 for the offline plan.
+
+Small local models are fine for learning and testing, at no cost. The same gates that protect against a large model's failures matter more with a small one.
+
+## Limits of these tests
+
+- The faults are simulated with seeded stubs at the model boundary: 8 kinds, 2 examples, 50 runs each.
+- The local-model runs are single samples of one small model on one laptop.
+- Not tested: load, concurrency, real provider latency and cost, network partitions, or adversarial prompt-injection campaigns beyond the existing guardrail tests.
+
+These are teaching examples, not production systems. The tests show behaviour; they do not certify it.

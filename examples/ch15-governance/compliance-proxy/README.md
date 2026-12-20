@@ -143,6 +143,8 @@ every audit log lands in `tmp_path`.
 | Agentic Drift brake | Local `403`/`503` before any upstream call |
 | Encryption controls | HTTPS upstream + ingress + at-rest attestation |
 
+The hash chain is unkeyed: it shows edits only if the latest hash is also stored somewhere else; it supports, but does not by itself meet, Article 12 record-keeping.
+
 ## Simplifications vs the TypeScript version
 
 - **Adapter swap only.** Fastify → FastAPI/uvicorn, `@fastify/jwt` → `pyjwt`, `fetch` →

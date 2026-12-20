@@ -14,6 +14,8 @@ upstream HTTP call, which lives in the adapter layer.
 
 from __future__ import annotations
 
+import json
+
 from domain.audit_logger import AuditInput, AuditLogger
 from domain.circuit_breaker import CircuitBreaker
 from domain.policy_engine import PolicyEngine
@@ -22,6 +24,15 @@ from domain.types import ChatCompletionRequest, JwtClaims, PipelineResult
 
 CIRCUIT_OPEN_REASON = "Circuit breaker is open — upstream temporarily unavailable"
 FIREWALL_FALLBACK_VIOLATION = "Prompt injection detected"
+
+
+def with_max_tokens(raw_body: str, max_tokens: int | None) -> str | None:
+    """`raw_body` with `max_tokens` added, in the same compact form, or `None` if there is none."""
+    if max_tokens is None:
+        return None
+    payload = json.loads(raw_body)
+    payload["max_tokens"] = max_tokens
+    return json.dumps(payload, separators=(",", ":"), ensure_ascii=False)
 
 
 class RequestPipeline:
@@ -57,13 +68,18 @@ class RequestPipeline:
                 violations = [verdict.reason or FIREWALL_FALLBACK_VIOLATION]
                 return self._block(claims, body, raw_body, 403, verdict.reason, violations)
 
-        # 3. Policy engine — YAML rule evaluation.
+        # 3. Policy engine — YAML rule evaluation. It fills in the role's
+        #    `max_tokens` when the request names none.
+        had_max_tokens = body.max_tokens is not None
         policy_result = self.policy_engine.evaluate(claims, body)
         if not policy_result.allowed:
             reason = f"Policy violation: {'; '.join(policy_result.violations)}"
             return self._block(claims, body, raw_body, 403, reason, policy_result.violations)
 
-        # 4. All guards passed — the request may be forwarded.
+        # 4. All guards passed — the request may be forwarded. If the engine
+        #    added `max_tokens`, the forwarded text, and so the audit hash, carries it.
+        forward_body = None if had_max_tokens else with_max_tokens(raw_body, body.max_tokens)
+        raw_body = forward_body or raw_body
         self.audit_logger.log(
             AuditInput(
                 agent_id=claims.sub,
@@ -74,7 +90,12 @@ class RequestPipeline:
             ),
             raw_body,
         )
-        return PipelineResult(action="forwarded", status_code=200, violations=[])
+        return PipelineResult(
+            action="forwarded",
+            status_code=200,
+            violations=[],
+            forward_body=forward_body,
+        )
 
     def _block(
         self,

@@ -7,6 +7,7 @@ TypeScript Concierge must be able to talk to this process unchanged.
 
 from __future__ import annotations
 
+import http.client
 import json
 import re
 import urllib.error
@@ -15,7 +16,14 @@ from typing import Any
 
 import pytest
 from conftest import BEARER
-from vendor import authorized, build_agent_card, run_inventory_executor
+from vendor import (
+    MAX_BODY_BYTES,
+    VendorOptions,
+    authorized,
+    build_agent_card,
+    run_inventory_executor,
+    start_vendor,
+)
 
 UUID_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", re.I)
 
@@ -106,6 +114,7 @@ def test_a2a_rejects_missing_and_wrong_bearer(vendor: Any, bearer: str | None) -
         ("Basic token", False),
         ("bearer token", False),
         ("Bearer wrong", False),
+        ("Bearer tokén", False),
         ("Bearer token", True),
     ],
 )
@@ -168,6 +177,47 @@ def test_unknown_paths_return_404(vendor: Any) -> None:
     assert get(vendor.base_url, "/nope")[0] == 404
     assert get(vendor.base_url, "/a2a")[0] == 404  # discovery route is GET-only
     assert post_a2a(vendor.base_url, json.dumps(SEND_RPC).encode())[0] == 200
+
+
+def test_a_declared_body_over_the_cap_is_refused_with_413_without_reading_it(vendor: Any) -> None:
+    """Only the headers are sent: a server that tried to read the body would hang."""
+    connection = http.client.HTTPConnection("127.0.0.1", vendor.port, timeout=5)
+    try:
+        connection.putrequest("POST", "/a2a")
+        connection.putheader("authorization", f"Bearer {BEARER}")
+        connection.putheader("content-length", str(MAX_BODY_BYTES + 1))
+        connection.endheaders()
+        response = connection.getresponse()
+        assert response.status == 413
+        assert json.loads(response.read()) == {"error": "payload too large"}
+    finally:
+        connection.close()
+
+
+def test_a_non_numeric_content_length_returns_400(vendor: Any) -> None:
+    connection = http.client.HTTPConnection("127.0.0.1", vendor.port, timeout=5)
+    try:
+        connection.putrequest("POST", "/a2a")
+        connection.putheader("authorization", f"Bearer {BEARER}")
+        connection.putheader("content-length", "abc")
+        connection.endheaders()
+        assert connection.getresponse().status == 400
+    finally:
+        connection.close()
+
+
+def test_an_internal_error_is_not_echoed_to_the_client() -> None:
+    def failing(_facts: Any) -> str:
+        raise RuntimeError("secret internal detail")
+
+    handle = start_vendor(VendorOptions(port=0, bearer_token=BEARER, summarize=failing))
+    try:
+        status, body = post_a2a(handle.base_url, json.dumps(SEND_RPC).encode())
+    finally:
+        handle.close()
+    assert status == 500
+    assert json.loads(body) == {"error": "internal error"}
+    assert b"secret" not in body
 
 
 # --- the executor, without a socket -------------------------------------

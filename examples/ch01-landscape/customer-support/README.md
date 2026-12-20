@@ -233,6 +233,8 @@ it is delivered on. So the stack goes.
 | Ch 12 | Where the MCP server dropped here is taught properly, with the official Python SDK. |
 | Ch 17 | Where LangGraph — deliberately absent here — earns its keep. |
 
+A real deployment must tell users they are talking to an AI system (EU AI Act, Article 50(1)).
+
 ## License
 
 MIT — see [LICENSE](../../../LICENSE).
