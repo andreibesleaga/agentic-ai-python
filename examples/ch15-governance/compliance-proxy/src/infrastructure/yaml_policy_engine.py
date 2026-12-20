@@ -54,7 +54,10 @@ class YamlPolicyEngine:
         self._check_max_tokens(violations, role, request)
         self._check_tools(violations, role, request)
         self._check_pii(violations, request)
-        return PolicyResult(allowed=len(violations) == 0, violations=violations)
+        default_cap = role.max_tokens if request.max_tokens is None else None
+        return PolicyResult(
+            allowed=len(violations) == 0, violations=violations, max_tokens=default_cap
+        )
 
     def _resolve_role(self, roles: list[str]) -> PolicyRole | None:
         """First claimed role that the policy file knows about wins."""
@@ -82,6 +85,7 @@ class YamlPolicyEngine:
         role: PolicyRole,
         request: ChatCompletionRequest,
     ) -> None:
+        # No cap asked for is not a violation: `evaluate` returns the role's cap to add.
         if request.max_tokens is not None and request.max_tokens > role.max_tokens:
             violations.append(
                 f"max_tokens {request.max_tokens} exceeds role limit of {role.max_tokens}"

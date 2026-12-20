@@ -20,6 +20,7 @@ no clock — every collaborator arrives in `deps`.
 from __future__ import annotations
 
 import asyncio
+import logging
 from dataclasses import dataclass
 from functools import partial
 
@@ -43,6 +44,10 @@ from pairing import PairingManager
 from telemetry import Telemetry
 
 MAX_TOKENS = 1024
+
+LLM_ERROR_DETAIL = "the model call failed"
+
+log = logging.getLogger(__name__)
 
 SYSTEM_PROMPT = (
     "You are a helpful local personal assistant. The user grants you read-only "
@@ -207,8 +212,12 @@ async def run(msg: ChannelMessage, deps: OrchestratorDeps) -> AgentResult:
         attrs = {"model": model, "iteration": budget.snapshot().iterations_used}
         try:
             response = await deps.telemetry.span("llm.call", attrs, partial(deps.llm.call, args))
-        except Exception as exc:  # noqa: BLE001 - a provider failure is a typed result
-            return AgentFailure(reason="llm_error", detail=str(exc), trace=deps.telemetry.trace())
+        except Exception:  # noqa: BLE001 - a provider failure is a typed result
+            # The provider's text may carry request details: keep it in the local log only.
+            log.exception("model call failed")
+            return AgentFailure(
+                reason="llm_error", detail=LLM_ERROR_DETAIL, trace=deps.telemetry.trace()
+            )
 
         budget.charge(response.usage)
         messages.append(LlmMessage(role="assistant", content=response.content))

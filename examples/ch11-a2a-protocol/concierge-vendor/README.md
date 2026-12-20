@@ -242,6 +242,8 @@ production posture, and this example is the minimal chassis those features layer
 | Ch 15 `compliance-proxy` | Wraps exactly this message flow with policy-as-code enforcement. |
 | Ch 16 §16.7.4 | The hybrid orchestrator consumes A2A endpoints like this one. |
 
+A real deployment must tell users they are talking to an AI system (EU AI Act, Article 50(1)).
+
 ## License
 
 MIT — see the repository root `LICENSE`.

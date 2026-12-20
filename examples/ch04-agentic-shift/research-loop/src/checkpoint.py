@@ -19,11 +19,15 @@ from __future__ import annotations
 
 import json
 import os
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
 from llm import Message
+
+# A thread id becomes a file name, so it may not carry a path or anything odd.
+THREAD_ID_PATTERN = re.compile(r"[A-Za-z0-9_-]{1,64}")
 
 # Checkpoints land inside this example unless CHECKPOINT_DIR says otherwise.
 DEFAULT_CHECKPOINT_DIR = Path(__file__).resolve().parent.parent / "checkpoints"
@@ -63,6 +67,8 @@ class CheckpointStore:
         return cls(Path(override) if override else DEFAULT_CHECKPOINT_DIR)
 
     def path(self, thread_id: str) -> Path:
+        if not THREAD_ID_PATTERN.fullmatch(thread_id):
+            raise ValueError("thread id must be 1 to 64 characters of letters, digits, '_' or '-'")
         return self.directory / f"{thread_id}.json"
 
     def load(self, thread_id: str) -> Checkpoint:
@@ -72,7 +78,6 @@ class CheckpointStore:
         return Checkpoint.from_dict(json.loads(path.read_text(encoding="utf-8")))
 
     def save(self, checkpoint: Checkpoint) -> None:
+        path = self.path(checkpoint.thread_id)  # checked before the disk is touched
         self.directory.mkdir(parents=True, exist_ok=True)
-        self.path(checkpoint.thread_id).write_text(
-            json.dumps(checkpoint.to_dict(), indent=2), encoding="utf-8"
-        )
+        path.write_text(json.dumps(checkpoint.to_dict(), indent=2), encoding="utf-8")

@@ -12,21 +12,22 @@ HTTPS listener to test.
 
 from __future__ import annotations
 
+import asyncio
 import json
-from collections.abc import Iterator
+from collections.abc import AsyncIterator, Iterator
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import httpx
 import pytest
 from adapters.proxy_handler import ProxyHandler
 from adapters.rate_limiter import SlidingWindowRateLimiter
-from adapters.server import build_app
+from adapters.server import MAX_BODY_BYTES, build_app, read_capped_body
 from application.request_pipeline import RequestPipeline
 from config import Config
 from fakes import FakeClock, FrozenTimeSource, UpstreamStub
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.testclient import TestClient
 from fixtures.jwt_keys import FIXTURE_POLICY, TEST_JWT_SECRET, make_test_claims, sign_jwt
 from infrastructure.file_audit_logger import FileAuditLogger
@@ -287,6 +288,51 @@ def test_rejects_oversized_request_payloads(proxy: Proxy) -> None:
 
     assert response.status_code == 413
     assert response.json()["error"] == "PayloadTooLarge"
+
+
+def test_rejects_a_declared_length_over_the_cap_before_reading(proxy: Proxy) -> None:
+    response = proxy.client.post(
+        "/v1/chat/completions",
+        content=b"{}",
+        headers={**AUTH, "content-length": str(MAX_BODY_BYTES + 1)},
+    )
+
+    assert response.status_code == 413
+    assert response.headers["connection"] == "close"  # the unread body is never parsed
+    assert response.json()["error"] == "PayloadTooLarge"
+    assert proxy.stub.requests == []
+
+
+def test_a_streamed_body_is_abandoned_at_the_cap() -> None:
+    class Streamed:
+        headers: dict[str, str] = {}
+        chunks_read = 0
+
+        async def stream(self) -> AsyncIterator[bytes]:
+            for _ in range(10):
+                self.chunks_read += 1
+                yield b"x" * (MAX_BODY_BYTES // 2)
+
+    request = Streamed()
+
+    assert asyncio.run(read_capped_body(cast("Request", request))) is None
+    assert request.chunks_read == 3  # the third chunk crosses the cap; the rest are never read
+
+
+def test_a_request_without_max_tokens_is_forwarded_with_the_role_limit(proxy: Proxy) -> None:
+    post(proxy, HELLO)
+
+    assert json.loads(proxy.stub.requests[0].content)["max_tokens"] == 4096
+
+
+def test_the_added_max_tokens_is_in_the_audit_hash(proxy: Proxy) -> None:
+    from hashlib import sha256
+
+    post(proxy, HELLO)
+
+    forwarded = proxy.stub.requests[0].content
+    assert audit_entries(proxy)[0]["requestHash"] == sha256(forwarded).hexdigest()
+    assert audit_entries(proxy)[0]["tokenCount"] == 4096
 
 
 def test_rejects_a_body_that_is_not_a_chat_completion_request(proxy: Proxy) -> None:

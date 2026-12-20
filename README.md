@@ -170,3 +170,7 @@ against real keys._
 MIT — see [LICENSE](./LICENSE). Sub-projects that carry their own LICENSE file would override this
 one for code in that folder (none currently do). Same copyright holder as the TypeScript original,
 who relicensed the ported `AgenticMedicalImagingHelper` from GPL v3 to MIT for this port.
+
+## Using these examples beyond learning
+
+This is teaching code for the book, not a product. Whoever uses an example in a service is its deployer under the EU AI Act; whoever places it on the market or puts it into service under their own name is also its provider (Article 3(3) and 3(4)). Article 50 (in force since 2 August 2026) means telling people they are talking to an AI system and marking generated content. Article 4 is AI literacy. Use no real personal data (GDPR). The security notes are in [`SECURITY.md`](./SECURITY.md) and the failure behaviours in [`docs/FAILURE-MODES.md`](./docs/FAILURE-MODES.md). This is not legal advice.

@@ -45,6 +45,21 @@ def test_rejects_max_tokens_exceeding_role_limit() -> None:
     assert "max_tokens" in result.violations[0]
 
 
+def test_a_request_without_max_tokens_gets_the_role_limit_in_the_result() -> None:
+    request = make_request()
+    result = engine.evaluate(make_test_claims(roles=["researcher"]), request)
+    assert result.allowed is True
+    assert result.max_tokens == 4096
+    assert request.max_tokens is None  # the request itself is not changed
+
+
+def test_a_request_within_the_role_limit_keeps_its_own_max_tokens() -> None:
+    request = make_request(max_tokens=100)
+    result = engine.evaluate(make_test_claims(roles=["researcher"]), request)
+    assert result.max_tokens is None
+    assert request.max_tokens == 100
+
+
 def test_rejects_tools_not_in_role_allowlist() -> None:
     claims = make_test_claims(roles=["researcher"])
     request = make_request(tools=[{"type": "function", "function": {"name": "delete_files"}}])

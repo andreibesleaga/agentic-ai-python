@@ -115,10 +115,15 @@ class AuditEntry(BaseModel):
 
 @dataclass(frozen=True)
 class PolicyResult:
-    """Result of policy evaluation."""
+    """Result of policy evaluation.
+
+    `max_tokens` is the cap to forward when the request names none: the role's
+    limit, so the limit always applies. `None` means nothing to add.
+    """
 
     allowed: bool
     violations: list[str]
+    max_tokens: int | None = None
 
 
 @dataclass(frozen=True)
@@ -137,6 +142,9 @@ class PipelineResult:
     status_code: int
     violations: list[str]
     reason: str | None = None
+    # Set when the pipeline changed the request (it adds the role's `max_tokens`
+    # to one that had none): this exact text is what must be forwarded.
+    forward_body: str | None = None
 
 
 @dataclass(frozen=True)

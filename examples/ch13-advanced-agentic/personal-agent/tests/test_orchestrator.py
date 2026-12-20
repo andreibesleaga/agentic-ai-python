@@ -259,7 +259,7 @@ def test_llm_failure_is_a_typed_result_not_an_exception(tmp_path: Path) -> None:
 
     assert result.ok is False
     assert result.reason == "llm_error"
-    assert "provider exploded" in (result.detail or "")
+    assert result.detail == "the model call failed"
     assert [span.name for span in result.trace][-1] == "llm.call"
 
 

@@ -136,3 +136,22 @@ def test_falls_back_to_a_generic_violation_when_the_firewall_gives_no_reason() -
     result = harness.pipeline.process(make_test_claims(), make_request(), "{}")
 
     assert result.violations == ["Prompt injection detected"]
+
+
+def test_adds_the_policy_cap_to_the_forwarded_body_and_its_audit_entry() -> None:
+    raw = '{"model":"gpt-4o","messages":[{"role":"user","content":"Hello"}]}'
+    harness = Harness(policy_result=PolicyResult(allowed=True, violations=[], max_tokens=50))
+
+    result = harness.pipeline.process(make_test_claims(), make_request(), raw)
+
+    assert result.forward_body is not None
+    assert '"max_tokens":50' in result.forward_body
+    entry, hashed = harness.audit_logger.logged[0]
+    assert hashed == result.forward_body  # the audit hashes what is forwarded
+    assert entry.token_count == 50
+
+
+def test_forwards_the_body_unchanged_when_the_policy_adds_no_cap(harness: Harness) -> None:
+    result = harness.pipeline.process(make_test_claims(), make_request(), "{}")
+
+    assert result.forward_body is None

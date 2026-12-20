@@ -228,6 +228,8 @@ Every arrow is one `telemetry.span(name, attrs, fn)` call in `src/orchestrator.p
 | Ch 15 `compliance-proxy` | The policy boundary (allowlist + content safety) moves out of process. |
 | Ch 16 §16.7 | This same orchestrator, wrapped in a Kubernetes Agent Sandbox. |
 
+A real deployment must tell users they are talking to an AI system (EU AI Act, Article 50(1)).
+
 ## License
 
 MIT — see [LICENSE](../../../LICENSE).

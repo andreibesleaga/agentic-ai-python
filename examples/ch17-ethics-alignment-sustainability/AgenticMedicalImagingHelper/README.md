@@ -14,6 +14,8 @@ already root dependencies.
 > professional before any clinical decision is made. Nothing it produces is auto-actioned: every
 > output is a plain file, and every one of those files repeats this notice.
 
+It is research and teaching software with no intended medical purpose and is not a medical device. In live mode, images and notes are sent to the model provider (Google Gemini or the configured provider): never use real patient data.
+
 ## Product design
 
 See [`docs/PRODUCT.md`](./docs/PRODUCT.md) for the unified PRD / SPEC / user stories / architecture.
