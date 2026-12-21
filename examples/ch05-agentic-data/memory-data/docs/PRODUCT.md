@@ -1,7 +1,7 @@
 # Agentic Data Stack (Python) — Product Design
 
 > Companion document for **Chapter 5** of *Agentic AI Architectures: Multi-Agent System Patterns
-> with TypeScript* (Besleaga, 2026), Python port. The project's
+> with TypeScript* (Besleaga, First Edition), Python port. The project's
 > [`../README.md`](../README.md) carries the pattern table, the run/test instructions and the
 > "Simplifications vs the TypeScript version" section; this document is the unified product view.
 
