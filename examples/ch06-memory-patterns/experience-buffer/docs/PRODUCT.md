@@ -1,7 +1,7 @@
 # Experience Buffer (Python) — Product Design
 
 > Companion document for **Chapter 6 §6.7** of *Agentic AI Architectures: Multi-Agent System Patterns
-> with TypeScript* (Besleaga, 2026), Python port. Same product-design map as the TypeScript
+> with TypeScript* (Besleaga, First Edition), Python port. Same product-design map as the TypeScript
 > original's `docs/PRODUCT.md`, restated for the Python stack.
 
 ## 1. Summary
